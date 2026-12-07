@@ -1,0 +1,1375 @@
+iv_finsg(aborts, abort).
+iv_infpl(abort, abort).
+tv_finsg(aborts, abort).
+tv_infpl(abort, abort).
+tv_pp(aborted, abort).
+noun_sg('aborted-error', 'aborted-error', neutr).
+noun_pl('aborted-errors', 'aborted-error', neutr).
+noun_sg('abstract-level-like', 'abstract-level-like', neutr).
+noun_pl('abstract-level-likes', 'abstract-level-like', neutr).
+tv_finsg(acquires, acquire).
+tv_infpl(acquire, acquire).
+tv_pp(acquired, acquire).
+noun_sg('adapt-params-encoders', 'adapt-params-encoders', neutr).
+noun_pl('adapt-params-encoderses', 'adapt-params-encoders', neutr).
+noun_sg(address, address, neutr).
+noun_pl(addresses, address, neutr).
+noun_sg(agg, agg, neutr).
+noun_pl(aggs, agg, neutr).
+noun_sg(all, all, neutr).
+noun_pl(alls, all, neutr).
+iv_finsg(applies, apply).
+iv_infpl(apply, apply).
+tv_finsg(applies, apply).
+tv_infpl(apply, apply).
+tv_pp(applied, apply).
+noun_sg('apply-result', 'apply-result', neutr).
+noun_pl('apply-results', 'apply-result', neutr).
+noun_sg('armada-error', 'armada-error', neutr).
+noun_pl('armada-errors', 'armada-error', neutr).
+noun_sg('armada-sdk', 'armada-sdk', neutr).
+noun_pl('armada-sdks', 'armada-sdk', neutr).
+noun_sg('armada-sdk-config', 'armada-sdk-config', neutr).
+noun_pl('armada-sdk-configs', 'armada-sdk-config', neutr).
+noun_sg('armada-wallet', 'armada-wallet', neutr).
+noun_pl('armada-wallets', 'armada-wallet', neutr).
+noun_sg('artifact-digest', 'artifact-digest', neutr).
+noun_pl('artifact-digests', 'artifact-digest', neutr).
+noun_sg('artifact-integrity', 'artifact-integrity', neutr).
+noun_pl('artifact-integrities', 'artifact-integrity', neutr).
+noun_sg('artifact-integrity-error', 'artifact-integrity-error', neutr).
+noun_pl('artifact-integrity-errors', 'artifact-integrity-error', neutr).
+noun_sg('artifact-manifest', 'artifact-manifest', neutr).
+noun_pl('artifact-manifests', 'artifact-manifest', neutr).
+noun_sg('artifact-resolve-option', 'artifact-resolve-option', neutr).
+noun_pl('artifact-resolve-options', 'artifact-resolve-option', neutr).
+noun_sg('artifact-set', 'artifact-set', neutr).
+noun_pl('artifact-sets', 'artifact-set', neutr).
+noun_sg('artifact-source', 'artifact-source', neutr).
+noun_pl('artifact-sources', 'artifact-source', neutr).
+tv_finsg(asks, ask).
+tv_infpl(ask, ask).
+tv_pp(asked, ask).
+iv_finsg(assembles, assemble).
+iv_infpl(assemble, assemble).
+tv_finsg(assembles, assemble).
+tv_infpl(assemble, assemble).
+tv_pp(assembled, assemble).
+tv_finsg(asserts, assert).
+tv_infpl(assert, assert).
+tv_pp(asserted, assert).
+noun_sg('atomic-cross-chain-unshield-calldata', 'atomic-cross-chain-unshield-calldata', neutr).
+noun_pl('atomic-cross-chain-unshield-calldatas', 'atomic-cross-chain-unshield-calldata', neutr).
+noun_sg('attached-signer', 'attached-signer', neutr).
+noun_pl('attached-signers', 'attached-signer', neutr).
+noun_sg('auto-sync', 'auto-sync', neutr).
+noun_pl('auto-syncs', 'auto-sync', neutr).
+noun_sg('auto-sync-option', 'auto-sync-option', neutr).
+noun_pl('auto-sync-options', 'auto-sync-option', neutr).
+tv_finsg(balances, balance).
+tv_infpl(balance, balance).
+tv_pp(balanced, balance).
+noun_sg(balance, balance, neutr).
+noun_pl(balances, balance, neutr).
+noun_sg('balance-option', 'balance-option', neutr).
+noun_pl('balance-options', 'balance-option', neutr).
+noun_sg('balance-update', 'balance-update', neutr).
+noun_pl('balance-updates', 'balance-update', neutr).
+tv_finsg(bases, base).
+tv_infpl(base, base).
+tv_pp(based, base).
+noun_sg(batch, batch, neutr).
+noun_pl(batches, batch, neutr).
+tv_finsg(binds, bind).
+tv_infpl(bind, bind).
+tv_pp(bound, bind).
+tv_finsg(blocks, block).
+tv_infpl(block, block).
+tv_pp(blocked, block).
+noun_sg(block, block, neutr).
+noun_pl(blocks, block, neutr).
+noun_sg('block-hash', 'block-hash', neutr).
+noun_pl('block-hashes', 'block-hash', neutr).
+noun_sg('block-number', 'block-number', neutr).
+noun_pl('block-numbers', 'block-number', neutr).
+noun_sg(bound, bound, neutr).
+noun_pl(bounds, bound, neutr).
+noun_sg('broadcaster-identity', 'broadcaster-identity', neutr).
+noun_pl('broadcaster-identities', 'broadcaster-identity', neutr).
+noun_sg('browser-worker-like', 'browser-worker-like', neutr).
+noun_pl('browser-worker-likes', 'browser-worker-like', neutr).
+tv_finsg(builds, build).
+tv_infpl(build, build).
+tv_pp(built, build).
+noun_sg('build-witness-params', 'build-witness-params', neutr).
+noun_pl('build-witness-paramses', 'build-witness-params', neutr).
+noun_sg('built-witness', 'built-witness', neutr).
+noun_pl('built-witnesses', 'built-witness', neutr).
+noun_sg('by-tree-in-merge-order', 'by-tree-in-merge-order', neutr).
+noun_pl('by-tree-in-merge-orders', 'by-tree-in-merge-order', neutr).
+noun_sg(calldata, calldata, neutr).
+noun_pl(calldatas, calldata, neutr).
+tv_finsg(cans, can).
+tv_infpl(can, can).
+tv_pp(could, can).
+iv_finsg(cancels, cancel).
+iv_infpl(cancel, cancel).
+tv_finsg(cancels, cancel).
+tv_infpl(cancel, cancel).
+tv_pp(canceled, cancel).
+noun_sg(cause, cause, neutr).
+noun_pl(causes, cause, neutr).
+noun_sg('cctp-binding', 'cctp-binding', neutr).
+noun_pl('cctp-bindings', 'cctp-binding', neutr).
+noun_sg('cctp-unshield-domain-tag', 'cctp-unshield-domain-tag', neutr).
+noun_pl('cctp-unshield-domain-tags', 'cctp-unshield-domain-tag', neutr).
+noun_sg(chain, chain, neutr).
+noun_pl(chains, chain, neutr).
+noun_sg('chain-derived-state', 'chain-derived-state', neutr).
+noun_pl('chain-derived-states', 'chain-derived-state', neutr).
+noun_sg('chain-destination', 'chain-destination', neutr).
+noun_pl('chain-destinations', 'chain-destination', neutr).
+noun_sg('chain-log', 'chain-log', neutr).
+noun_pl('chain-logs', 'chain-log', neutr).
+noun_sg('chain-state', 'chain-state', neutr).
+noun_pl('chain-states', 'chain-state', neutr).
+noun_sg('change-into-fee', 'change-into-fee', neutr).
+noun_pl('change-into-fees', 'change-into-fee', neutr).
+iv_finsg(checks, check).
+iv_infpl(check, check).
+tv_finsg(checks, check).
+tv_infpl(check, check).
+tv_pp(checked, check).
+noun_sg(ciphertext, ciphertext, neutr).
+noun_pl(ciphertexts, ciphertext, neutr).
+noun_sg('circuit-shape', 'circuit-shape', neutr).
+noun_pl('circuit-shapes', 'circuit-shape', neutr).
+noun_sg('claim-seed-counter-error', 'claim-seed-counter-error', neutr).
+noun_pl('claim-seed-counter-errors', 'claim-seed-counter-error', neutr).
+tv_finsg(classifies, classify).
+tv_infpl(classify, classify).
+tv_pp(classified, classify).
+iv_finsg(clears, clear).
+iv_infpl(clear, clear).
+tv_finsg(clears, clear).
+tv_infpl(clear, clear).
+tv_pp(cleared, clear).
+iv_finsg(closes, close).
+iv_infpl(close, close).
+tv_finsg(closes, close).
+tv_infpl(close, close).
+tv_pp(closed, close).
+noun_sg(code, code, neutr).
+noun_pl(codes, code, neutr).
+iv_finsg(collects, collect).
+iv_infpl(collect, collect).
+tv_finsg(collects, collect).
+tv_infpl(collect, collect).
+tv_pp(collected, collect).
+noun_sg(commitment, commitment, neutr).
+noun_pl(commitments, commitment, neutr).
+noun_sg('commitment-match', 'commitment-match', neutr).
+noun_pl('commitment-matches', 'commitment-match', neutr).
+tv_finsg(computes, compute).
+tv_infpl(compute, compute).
+tv_pp(computed, compute).
+noun_sg(config, config, neutr).
+noun_pl(configs, config, neutr).
+noun_sg(confirmed, confirmed, neutr).
+noun_pl(confirmeds, confirmed, neutr).
+noun_sg('confirmed-hold', 'confirmed-hold', neutr).
+noun_pl('confirmed-holds', 'confirmed-hold', neutr).
+tv_finsg(conserves, conserve).
+tv_infpl(conserve, conserve).
+tv_pp(conserved, conserve).
+iv_finsg(consolidates, consolidate).
+iv_infpl(consolidate, consolidate).
+tv_finsg(consolidates, consolidate).
+tv_infpl(consolidate, consolidate).
+tv_pp(consolidated, consolidate).
+noun_sg(consolidate, consolidate, neutr).
+noun_pl(consolidates, consolidate, neutr).
+noun_sg('consolidate-request', 'consolidate-request', neutr).
+noun_pl('consolidate-requests', 'consolidate-request', neutr).
+iv_finsg(contracts, contract).
+iv_infpl(contract, contract).
+tv_finsg(contracts, contract).
+tv_infpl(contract, contract).
+tv_pp(contracted, contract).
+iv_finsg(counts, count).
+iv_infpl(count, count).
+tv_finsg(counts, count).
+tv_infpl(count, count).
+tv_pp(counted, count).
+tv_finsg(covers, cover).
+tv_infpl(cover, cover).
+tv_pp(covered, cover).
+noun_sg(cover, cover, neutr).
+noun_pl(covers, cover, neutr).
+tv_finsg(creates, create).
+tv_infpl(create, create).
+tv_pp(created, create).
+iv_finsg(crosses, cross).
+iv_infpl(cross, cross).
+tv_finsg(crosses, cross).
+tv_infpl(cross, cross).
+tv_pp(crossed, cross).
+noun_sg('cross-chain-shield-intent', 'cross-chain-shield-intent', neutr).
+noun_pl('cross-chain-shield-intents', 'cross-chain-shield-intent', neutr).
+noun_sg('cross-chain-shield-intent-typed-data', 'cross-chain-shield-intent-typed-data', neutr).
+noun_pl('cross-chain-shield-intent-typed-datas', 'cross-chain-shield-intent-typed-data', neutr).
+noun_sg('cross-chain-unshield', 'cross-chain-unshield', neutr).
+noun_pl('cross-chain-unshields', 'cross-chain-unshield', neutr).
+noun_sg(ct, ct, neutr).
+noun_pl(cts, ct, neutr).
+iv_finsg(curves, curve).
+iv_infpl(curve, curve).
+tv_finsg(curves, curve).
+tv_infpl(curve, curve).
+tv_pp(curved, curve).
+noun_sg(curve, curve, neutr).
+noun_pl(curves, curve, neutr).
+noun_sg('curve-if-idle', 'curve-if-idle', neutr).
+noun_pl('curve-if-idles', 'curve-if-idle', neutr).
+noun_sg('data-from', 'data-from', neutr).
+noun_pl('data-froms', 'data-from', neutr).
+noun_sg('data-from-request', 'data-from-request', neutr).
+noun_pl('data-from-requests', 'data-from-request', neutr).
+noun_sg('data-tuple', 'data-tuple', neutr).
+noun_pl('data-tuples', 'data-tuple', neutr).
+tv_finsg(decodes, decode).
+tv_infpl(decode, decode).
+tv_pp(decoded, decode).
+noun_sg('decoded-bound-params', 'decoded-bound-params', neutr).
+noun_pl('decoded-bound-paramses', 'decoded-bound-params', neutr).
+noun_sg('decoded-nullifier', 'decoded-nullifier', neutr).
+noun_pl('decoded-nullifiers', 'decoded-nullifier', neutr).
+noun_sg('decoded-pool-event', 'decoded-pool-event', neutr).
+noun_pl('decoded-pool-events', 'decoded-pool-event', neutr).
+noun_sg('decoded-shield-commitment', 'decoded-shield-commitment', neutr).
+noun_pl('decoded-shield-commitments', 'decoded-shield-commitment', neutr).
+noun_sg('decoded-transact', 'decoded-transact', neutr).
+noun_pl('decoded-transacts', 'decoded-transact', neutr).
+noun_sg('decoded-transact-commitment', 'decoded-transact-commitment', neutr).
+noun_pl('decoded-transact-commitments', 'decoded-transact-commitment', neutr).
+noun_sg('decoded-unshield', 'decoded-unshield', neutr).
+noun_pl('decoded-unshields', 'decoded-unshield', neutr).
+noun_sg('decrypt-commitment', 'decrypt-commitment', neutr).
+noun_pl('decrypt-commitments', 'decrypt-commitment', neutr).
+noun_sg('decrypt-sent-commitment', 'decrypt-sent-commitment', neutr).
+noun_pl('decrypt-sent-commitments', 'decrypt-sent-commitment', neutr).
+noun_sg('decrypt-shield', 'decrypt-shield', neutr).
+noun_pl('decrypt-shields', 'decrypt-shield', neutr).
+noun_sg(decryptor, decryptor, neutr).
+noun_pl(decryptors, decryptor, neutr).
+noun_sg('default-evm-chain', 'default-evm-chain', neutr).
+noun_pl('default-evm-chains', 'default-evm-chain', neutr).
+iv_finsg(deletes, delete).
+iv_infpl(delete, delete).
+tv_finsg(deletes, delete).
+tv_infpl(delete, delete).
+tv_pp(deleted, delete).
+tv_finsg(derives, derive).
+tv_infpl(derive, derive).
+tv_pp(derived, derive).
+tv_finsg(destroys, destroy).
+tv_infpl(destroy, destroy).
+tv_pp(destroyed, destroy).
+noun_sg(dir, dir, neutr).
+noun_pl(dirs, dir, neutr).
+tv_finsg(discovers, discover).
+tv_infpl(discover, discover).
+tv_pp(discovered, discover).
+iv_finsg(disposes, dispose).
+iv_infpl(dispose, dispose).
+tv_finsg(disposes, dispose).
+tv_infpl(dispose, dispose).
+tv_pp(disposed, dispose).
+noun_sg('distributive-omit', 'distributive-omit', neutr).
+noun_pl('distributive-omits', 'distributive-omit', neutr).
+noun_sg('domain-tag', 'domain-tag', neutr).
+noun_pl('domain-tags', 'domain-tag', neutr).
+tv_finsg(downloads, download).
+tv_infpl(download, download).
+tv_pp(downloaded, download).
+iv_finsg(drains, drain).
+iv_infpl(drain, drain).
+tv_finsg(drains, drain).
+tv_infpl(drain, drain).
+tv_pp(drained, drain).
+noun_sg('durable-prefix', 'durable-prefix', neutr).
+noun_pl('durable-prefixes', 'durable-prefix', neutr).
+noun_sg('eddsa-signature', 'eddsa-signature', neutr).
+noun_pl('eddsa-signatures', 'eddsa-signature', neutr).
+tv_finsg(emits, emit).
+tv_infpl(emit, emit).
+tv_pp(emitted, emit).
+tv_finsg(encodes, encode).
+tv_infpl(encode, encode).
+tv_pp(encoded, encode).
+noun_sg('encrypted-store', 'encrypted-store', neutr).
+noun_pl('encrypted-stores', 'encrypted-store', neutr).
+tv_finsg(ensures, ensure).
+tv_infpl(ensure, ensure).
+tv_pp(ensured, ensure).
+noun_sg(entry, entry, neutr).
+noun_pl(entries, entry, neutr).
+noun_sg(event, event, neutr).
+noun_pl(events, event, neutr).
+noun_sg('event-batch', 'event-batch', neutr).
+noun_pl('event-batches', 'event-batch', neutr).
+noun_sg('event-source', 'event-source', neutr).
+noun_pl('event-sources', 'event-source', neutr).
+tv_finsg(expects, expect).
+tv_infpl(expect, expect).
+tv_pp(expected, expect).
+iv_finsg(expires, expire).
+iv_infpl(expire, expire).
+tv_finsg(expires, expire).
+tv_infpl(expire, expire).
+tv_pp(expired, expire).
+noun_sg('external-signer', 'external-signer', neutr).
+noun_pl('external-signers', 'external-signer', neutr).
+tv_finsg(extracts, extract).
+tv_infpl(extract, extract).
+tv_pp(extracted, extract).
+iv_finsg(fails, fail).
+iv_infpl(fail, fail).
+tv_finsg(fails, fail).
+tv_infpl(fail, fail).
+tv_pp(failed, fail).
+tv_finsg(fakes, fake).
+tv_infpl(fake, fake).
+tv_pp(faked, fake).
+tv_finsg(fees, fee).
+tv_infpl(fee, fee).
+tv_pp(feed, fee).
+noun_sg(fee, fee, neutr).
+noun_pl(fees, fee, neutr).
+noun_sg('fee-operation', 'fee-operation', neutr).
+noun_pl('fee-operations', 'fee-operation', neutr).
+noun_sg('fee-output', 'fee-output', neutr).
+noun_pl('fee-outputs', 'fee-output', neutr).
+noun_sg('fee-quote', 'fee-quote', neutr).
+noun_pl('fee-quotes', 'fee-quote', neutr).
+noun_sg('fee-quote-expired-error', 'fee-quote-expired-error', neutr).
+noun_pl('fee-quote-expired-errors', 'fee-quote-expired-error', neutr).
+noun_sg('fee-request', 'fee-request', neutr).
+noun_pl('fee-requests', 'fee-request', neutr).
+iv_finsg(fetches, fetch).
+iv_infpl(fetch, fetch).
+tv_finsg(fetches, fetch).
+tv_infpl(fetch, fetch).
+tv_pp(fetched, fetch).
+noun_sg(fetch, fetch, neutr).
+noun_pl(fetches, fetch, neutr).
+noun_sg('fewest-input-cover', 'fewest-input-cover', neutr).
+noun_pl('fewest-input-covers', 'fewest-input-cover', neutr).
+noun_sg('file-sync', 'file-sync', neutr).
+noun_pl('file-syncs', 'file-sync', neutr).
+noun_sg('filesystem-artifact-source', 'filesystem-artifact-source', neutr).
+noun_pl('filesystem-artifact-sources', 'filesystem-artifact-source', neutr).
+noun_sg('filesystem-artifact-source-option', 'filesystem-artifact-source-option', neutr).
+noun_pl('filesystem-artifact-source-options', 'filesystem-artifact-source-option', neutr).
+tv_finsg(finalizes, finalize).
+tv_infpl(finalize, finalize).
+tv_pp(finalized, finalize).
+noun_sg('flaky-storage', 'flaky-storage', neutr).
+noun_pl('flaky-storages', 'flaky-storage', neutr).
+tv_finsg(flushes, flush).
+tv_infpl(flush, flush).
+tv_pp(flushed, flush).
+noun_sg(fn, fn, neutr).
+noun_pl(fns, fn, neutr).
+iv_finsg(folds, fold).
+iv_infpl(fold, fold).
+tv_finsg(folds, fold).
+tv_infpl(fold, fold).
+tv_pp(folded, fold).
+noun_sg(for, for, neutr).
+noun_pl(fors, for, neutr).
+noun_sg('for-operation', 'for-operation', neutr).
+noun_pl('for-operations', 'for-operation', neutr).
+noun_sg('formatted-circuit-input', 'formatted-circuit-input', neutr).
+noun_pl('formatted-circuit-inputs', 'formatted-circuit-input', neutr).
+noun_sg(gasless, gasless, neutr).
+noun_pl(gaslesses, gasless, neutr).
+noun_sg('gasless-cross-chain-shield', 'gasless-cross-chain-shield', neutr).
+noun_pl('gasless-cross-chain-shields', 'gasless-cross-chain-shield', neutr).
+noun_sg('gasless-cross-chain-shield-calldata', 'gasless-cross-chain-shield-calldata', neutr).
+noun_pl('gasless-cross-chain-shield-calldatas', 'gasless-cross-chain-shield-calldata', neutr).
+noun_sg('gasless-cross-chain-shield-input', 'gasless-cross-chain-shield-input', neutr).
+noun_pl('gasless-cross-chain-shield-inputs', 'gasless-cross-chain-shield-input', neutr).
+noun_sg('gasless-cross-chain-shield-params', 'gasless-cross-chain-shield-params', neutr).
+noun_pl('gasless-cross-chain-shield-paramses', 'gasless-cross-chain-shield-params', neutr).
+noun_sg('gasless-shield', 'gasless-shield', neutr).
+noun_pl('gasless-shields', 'gasless-shield', neutr).
+noun_sg('gasless-shield-calldata', 'gasless-shield-calldata', neutr).
+noun_pl('gasless-shield-calldatas', 'gasless-shield-calldata', neutr).
+noun_sg('gasless-shield-input', 'gasless-shield-input', neutr).
+noun_pl('gasless-shield-inputs', 'gasless-shield-input', neutr).
+noun_sg('gasless-shield-params', 'gasless-shield-params', neutr).
+noun_pl('gasless-shield-paramses', 'gasless-shield-params', neutr).
+iv_finsg(gathers, gather).
+iv_infpl(gather, gather).
+tv_finsg(gathers, gather).
+tv_infpl(gather, gather).
+tv_pp(gathered, gather).
+tv_finsg(generates, generate).
+tv_infpl(generate, generate).
+tv_pp(generated, generate).
+tv_finsg(gets, get).
+tv_infpl(get, get).
+tv_pp(gotten, get).
+noun_sg('get-log', 'get-log', neutr).
+noun_pl('get-logs', 'get-log', neutr).
+noun_sg('get-logs-fn', 'get-logs-fn', neutr).
+noun_pl('get-logs-fns', 'get-logs-fn', neutr).
+tv_finsg(grosses, gross).
+tv_infpl(gross, gross).
+tv_pp(grossed, gross).
+noun_sg(group, group, neutr).
+noun_pl(groups, group, neutr).
+noun_sg('group-covering', 'group-covering', neutr).
+noun_pl('group-coverings', 'group-covering', neutr).
+noun_sg('group-output', 'group-output', neutr).
+noun_pl('group-outputs', 'group-output', neutr).
+iv_finsg(guards, guard).
+iv_infpl(guard, guard).
+tv_finsg(guards, guard).
+tv_infpl(guard, guard).
+tv_pp(guarded, guard).
+iv_finsg(hangs, hang).
+iv_infpl(hang, hang).
+tv_finsg(hangs, hang).
+tv_infpl(hang, hang).
+tv_pp(hung, hang).
+tv_finsg(harnesses, harness).
+tv_infpl(harness, harness).
+tv_pp(harnessed, harness).
+tv_finsg(hashes, hash).
+tv_infpl(hash, hash).
+tv_pp(hashed, hash).
+noun_sg(hash, hash, neutr).
+noun_pl(hashes, hash, neutr).
+tv_finsg(has, have).
+tv_infpl(have, have).
+tv_pp(had, have).
+noun_sg(hex, hex, neutr).
+noun_pl(hexes, hex, neutr).
+noun_sg('hex-byte', 'hex-byte', neutr).
+noun_pl('hex-bytes', 'hex-byte', neutr).
+noun_sg(history, history, neutr).
+noun_pl(histories, history, neutr).
+noun_sg('history-category', 'history-category', neutr).
+noun_pl('history-categories', 'history-category', neutr).
+noun_sg('history-entry', 'history-entry', neutr).
+noun_pl('history-entries', 'history-entry', neutr).
+iv_finsg(holds, hold).
+iv_infpl(hold, hold).
+tv_finsg(holds, hold).
+tv_infpl(hold, hold).
+tv_pp(held, hold).
+noun_sg(hold, hold, neutr).
+noun_pl(holds, hold, neutr).
+noun_sg('http-artifact-source', 'http-artifact-source', neutr).
+noun_pl('http-artifact-sources', 'http-artifact-source', neutr).
+noun_sg('http-artifact-source-option', 'http-artifact-source-option', neutr).
+noun_pl('http-artifact-source-options', 'http-artifact-source-option', neutr).
+noun_sg(id, id, neutr).
+noun_pl(ids, id, neutr).
+noun_sg('identity-prefix', 'identity-prefix', neutr).
+noun_pl('identity-prefixes', 'identity-prefix', neutr).
+noun_sg('if-aborted', 'if-aborted', neutr).
+noun_pl('if-aborteds', 'if-aborted', neutr).
+noun_sg('in-window', 'in-window', neutr).
+noun_pl('in-windows', 'in-window', neutr).
+noun_sg('indexed-db-artifact-cache', 'indexed-db-artifact-cache', neutr).
+noun_pl('indexed-db-artifact-caches', 'indexed-db-artifact-cache', neutr).
+noun_sg('indexed-db-storage-adapter', 'indexed-db-storage-adapter', neutr).
+noun_pl('indexed-db-storage-adapters', 'indexed-db-storage-adapter', neutr).
+noun_sg('indexed-db-storage-adapter-option', 'indexed-db-storage-adapter-option', neutr).
+noun_pl('indexed-db-storage-adapter-options', 'indexed-db-storage-adapter-option', neutr).
+noun_sg('indexer-event-source', 'indexer-event-source', neutr).
+noun_pl('indexer-event-sources', 'indexer-event-source', neutr).
+noun_sg('indexer-event-source-option', 'indexer-event-source-option', neutr).
+noun_pl('indexer-event-source-options', 'indexer-event-source-option', neutr).
+noun_sg('indexer-http-error', 'indexer-http-error', neutr).
+noun_pl('indexer-http-errors', 'indexer-http-error', neutr).
+noun_sg(input, input, neutr).
+noun_pl(inputs, input, neutr).
+tv_finsg(inserts, insert).
+tv_infpl(insert, insert).
+tv_pp(inserted, insert).
+noun_sg('instance-closed-error', 'instance-closed-error', neutr).
+noun_pl('instance-closed-errors', 'instance-closed-error', neutr).
+noun_sg('insufficient-balance-error', 'insufficient-balance-error', neutr).
+noun_pl('insufficient-balance-errors', 'insufficient-balance-error', neutr).
+noun_sg(integer, integer, neutr).
+noun_pl(integers, integer, neutr).
+noun_sg('invalid-config-error', 'invalid-config-error', neutr).
+noun_pl('invalid-config-errors', 'invalid-config-error', neutr).
+noun_sg('invalid-key-material-error', 'invalid-key-material-error', neutr).
+noun_pl('invalid-key-material-errors', 'invalid-key-material-error', neutr).
+noun_sg('invalid-request-error', 'invalid-request-error', neutr).
+noun_pl('invalid-request-errors', 'invalid-request-error', neutr).
+tv_finsg(invalidates, invalidate).
+tv_infpl(invalidate, invalidate).
+tv_pp(invalidated, invalidate).
+tv_finsg(keys, key).
+tv_infpl(key, key).
+tv_pp(keyed, key).
+noun_sg(key, key, neutr).
+noun_pl(keys, key, neutr).
+noun_sg('key-of', 'key-of', neutr).
+noun_pl('key-ofs', 'key-of', neutr).
+noun_sg(keyset, keyset, neutr).
+noun_pl(keysets, keyset, neutr).
+noun_sg('keyset-from-mnemonic', 'keyset-from-mnemonic', neutr).
+noun_pl('keyset-from-mnemonics', 'keyset-from-mnemonic', neutr).
+noun_sg('keyset-vector', 'keyset-vector', neutr).
+noun_pl('keyset-vectors', 'keyset-vector', neutr).
+iv_finsg(leafs, leaf).
+iv_infpl(leaf, leaf).
+tv_finsg(leafs, leaf).
+tv_infpl(leaf, leaf).
+tv_pp(leafed, leaf).
+noun_sg(leaf, leaf, neutr).
+noun_pl(leaves, leaf, neutr).
+noun_sg('lend-and-shield-calldata', 'lend-and-shield-calldata', neutr).
+noun_pl('lend-and-shield-calldatas', 'lend-and-shield-calldata', neutr).
+tv_finsg(levels, level).
+tv_infpl(level, level).
+tv_pp(leveled, level).
+noun_sg(level, level, neutr).
+noun_pl(levels, level, neutr).
+noun_sg('level-storage-adapter', 'level-storage-adapter', neutr).
+noun_pl('level-storage-adapters', 'level-storage-adapter', neutr).
+tv_finsg(lists, list).
+tv_infpl(list, list).
+tv_pp(listed, list).
+noun_sg(list, list, neutr).
+noun_pl(lists, list, neutr).
+noun_sg('listener-set', 'listener-set', neutr).
+noun_pl('listener-sets', 'listener-set', neutr).
+iv_finsg(lives, live).
+iv_infpl(live, live).
+tv_finsg(lives, live).
+tv_infpl(live, live).
+tv_pp(lived, live).
+noun_sg('live-worker', 'live-worker', neutr).
+noun_pl('live-workers', 'live-worker', neutr).
+iv_finsg(loads, load).
+iv_infpl(load, load).
+tv_finsg(loads, load).
+tv_infpl(load, load).
+tv_pp(loaded, load).
+noun_sg('local-signer', 'local-signer', neutr).
+noun_pl('local-signers', 'local-signer', neutr).
+iv_finsg(locks, lock).
+iv_infpl(lock, lock).
+tv_finsg(locks, lock).
+tv_infpl(lock, lock).
+tv_pp(locked, lock).
+noun_sg(lock, lock, neutr).
+noun_pl(locks, lock, neutr).
+noun_sg('lock-manager', 'lock-manager', neutr).
+noun_pl('lock-managers', 'lock-manager', neutr).
+noun_sg(log, log, neutr).
+noun_pl(logs, log, neutr).
+noun_sg('log-meta', 'log-meta', neutr).
+noun_pl('log-metas', 'log-meta', neutr).
+noun_sg('logs-ranged', 'logs-ranged', neutr).
+noun_pl('logs-rangeds', 'logs-ranged', neutr).
+iv_finsg(lowers, lower).
+iv_infpl(lower, lower).
+tv_finsg(lowers, lower).
+tv_infpl(lower, lower).
+tv_pp(lowered, lower).
+tv_finsg(makes, make).
+tv_infpl(make, make).
+tv_pp(made, make).
+iv_finsg(manifests, manifest).
+iv_infpl(manifest, manifest).
+tv_finsg(manifests, manifest).
+tv_infpl(manifest, manifest).
+tv_pp(manifested, manifest).
+noun_sg(many, many, neutr).
+noun_pl(manies, many, neutr).
+tv_finsg(marks, mark).
+tv_infpl(mark, mark).
+tv_pp(marked, mark).
+noun_sg('max-split-group', 'max-split-group', neutr).
+noun_pl('max-split-groups', 'max-split-group', neutr).
+noun_sg('max-transfer-params', 'max-transfer-params', neutr).
+noun_pl('max-transfer-paramses', 'max-transfer-params', neutr).
+noun_sg('max-transfer-request', 'max-transfer-request', neutr).
+noun_pl('max-transfer-requests', 'max-transfer-request', neutr).
+noun_sg('max-unshield-params', 'max-unshield-params', neutr).
+noun_pl('max-unshield-paramses', 'max-unshield-params', neutr).
+noun_sg('max-unshield-request', 'max-unshield-request', neutr).
+noun_pl('max-unshield-requests', 'max-unshield-request', neutr).
+noun_sg('memory-storage-adapter', 'memory-storage-adapter', neutr).
+noun_pl('memory-storage-adapters', 'memory-storage-adapter', neutr).
+iv_finsg(merges, merge).
+iv_infpl(merge, merge).
+tv_finsg(merges, merge).
+tv_infpl(merge, merge).
+tv_pp(merged, merge).
+noun_sg('merkle-proof', 'merkle-proof', neutr).
+noun_pl('merkle-proofs', 'merkle-proof', neutr).
+noun_sg('merkle-vector', 'merkle-vector', neutr).
+noun_pl('merkle-vectors', 'merkle-vector', neutr).
+noun_sg(message, message, neutr).
+noun_pl(messages, message, neutr).
+noun_sg('mock-fallback-provider', 'mock-fallback-provider', neutr).
+noun_pl('mock-fallback-providers', 'mock-fallback-provider', neutr).
+noun_sg('mock-provider', 'mock-provider', neutr).
+noun_pl('mock-providers', 'mock-provider', neutr).
+noun_sg(name, name, neutr).
+noun_pl(names, name, neutr).
+noun_sg(namespace, namespace, neutr).
+noun_pl(namespaces, namespace, neutr).
+noun_sg('namespace-key', 'namespace-key', neutr).
+noun_pl('namespace-keys', 'namespace-key', neutr).
+noun_sg(net, net, neutr).
+noun_pl(nets, net, neutr).
+noun_sg(network, network, neutr).
+noun_pl(networks, network, neutr).
+noun_sg('no-spend-capability-error', 'no-spend-capability-error', neutr).
+noun_pl('no-spend-capability-errors', 'no-spend-capability-error', neutr).
+noun_sg('non-deterministic-signer-error', 'non-deterministic-signer-error', neutr).
+noun_pl('non-deterministic-signer-errors', 'non-deterministic-signer-error', neutr).
+noun_sg('not-closed', 'not-closed', neutr).
+noun_pl('not-closeds', 'not-closed', neutr).
+tv_finsg(notes, note).
+tv_infpl(note, note).
+tv_pp(noted, note).
+noun_sg(note, note, neutr).
+noun_pl(notes, note, neutr).
+noun_sg('note-already-spent-error', 'note-already-spent-error', neutr).
+noun_pl('note-already-spent-errors', 'note-already-spent-error', neutr).
+noun_sg('note-from-transact-note', 'note-from-transact-note', neutr).
+noun_pl('note-from-transact-notes', 'note-from-transact-note', neutr).
+noun_sg('note-origin', 'note-origin', neutr).
+noun_pl('note-origins', 'note-origin', neutr).
+noun_sg('nothing-to-consolidate-error', 'nothing-to-consolidate-error', neutr).
+noun_pl('nothing-to-consolidate-errors', 'nothing-to-consolidate-error', neutr).
+noun_sg(nullifier, nullifier, neutr).
+noun_pl(nullifiers, nullifier, neutr).
+noun_sg(of, of, neutr).
+noun_pl(ofs, of, neutr).
+noun_sg(one, one, neutr).
+noun_pl(ones, one, neutr).
+noun_sg('only-from-viewing-key', 'only-from-viewing-key', neutr).
+noun_pl('only-from-viewing-keys', 'only-from-viewing-key', neutr).
+iv_finsg(opens, open).
+iv_infpl(open, open).
+tv_finsg(opens, open).
+tv_infpl(open, open).
+tv_pp(opened, open).
+noun_sg(open, open, neutr).
+noun_pl(opens, open, neutr).
+noun_sg(output, output, neutr).
+noun_pl(outputs, output, neutr).
+iv_finsg(overlaps, overlap).
+iv_infpl(overlap, overlap).
+tv_finsg(overlaps, overlap).
+tv_infpl(overlap, overlap).
+tv_pp(overlapped, overlap).
+tv_finsg(owns, own).
+tv_infpl(own, own).
+tv_pp(owned, own).
+noun_sg('owned-note', 'owned-note', neutr).
+noun_pl('owned-notes', 'owned-note', neutr).
+noun_sg(paid, paid, neutr).
+noun_pl(paids, paid, neutr).
+noun_sg(params, params, neutr).
+noun_pl(paramses, params, neutr).
+iv_finsg(parses, parse).
+iv_infpl(parse, parse).
+tv_finsg(parses, parse).
+tv_infpl(parse, parse).
+tv_pp(parsed, parse).
+noun_sg('parsed-pool-log', 'parsed-pool-log', neutr).
+noun_pl('parsed-pool-logs', 'parsed-pool-log', neutr).
+noun_sg(pending, pending, neutr).
+noun_pl(pendings, pending, neutr).
+noun_sg('pending-request', 'pending-request', neutr).
+noun_pl('pending-requests', 'pending-request', neutr).
+noun_sg('pending-spend', 'pending-spend', neutr).
+noun_pl('pending-spends', 'pending-spend', neutr).
+noun_sg('pending-spends', 'pending-spends', neutr).
+noun_pl('pending-spendses', 'pending-spends', neutr).
+noun_sg('pending-spends-key', 'pending-spends-key', neutr).
+noun_pl('pending-spends-keys', 'pending-spends-key', neutr).
+noun_sg(permit, permit, neutr).
+noun_pl(permits, permit, neutr).
+noun_sg('permit-message', 'permit-message', neutr).
+noun_pl('permit-messages', 'permit-message', neutr).
+noun_sg('permit-typed-data', 'permit-typed-data', neutr).
+noun_pl('permit-typed-datas', 'permit-typed-data', neutr).
+iv_finsg(persists, persist).
+iv_infpl(persist, persist).
+noun_sg('persisted-hold', 'persisted-hold', neutr).
+noun_pl('persisted-holds', 'persisted-hold', neutr).
+noun_sg('persisted-scan', 'persisted-scan', neutr).
+noun_pl('persisted-scans', 'persisted-scan', neutr).
+tv_finsg(picks, pick).
+tv_infpl(pick, pick).
+tv_pp(picked, pick).
+iv_finsg(plans, plan).
+iv_infpl(plan, plan).
+tv_finsg(plans, plan).
+tv_infpl(plan, plan).
+tv_pp(planned, plan).
+noun_sg(plan, plan, neutr).
+noun_pl(plans, plan, neutr).
+noun_sg('plan-consolidate-params', 'plan-consolidate-params', neutr).
+noun_pl('plan-consolidate-paramses', 'plan-consolidate-params', neutr).
+noun_sg('plan-output', 'plan-output', neutr).
+noun_pl('plan-outputs', 'plan-output', neutr).
+noun_sg('plan-ragequit-params', 'plan-ragequit-params', neutr).
+noun_pl('plan-ragequit-paramses', 'plan-ragequit-params', neutr).
+noun_sg('plan-ragequit-result', 'plan-ragequit-result', neutr).
+noun_pl('plan-ragequit-results', 'plan-ragequit-result', neutr).
+noun_sg('plan-selection', 'plan-selection', neutr).
+noun_pl('plan-selections', 'plan-selection', neutr).
+noun_sg('plan-summary', 'plan-summary', neutr).
+noun_pl('plan-summaries', 'plan-summary', neutr).
+noun_sg('plan-transfer-params', 'plan-transfer-params', neutr).
+noun_pl('plan-transfer-paramses', 'plan-transfer-params', neutr).
+noun_sg('plan-transfer-request', 'plan-transfer-request', neutr).
+noun_pl('plan-transfer-requests', 'plan-transfer-request', neutr).
+noun_sg('pool-config', 'pool-config', neutr).
+noun_pl('pool-configs', 'pool-config', neutr).
+noun_sg('pool-event', 'pool-event', neutr).
+noun_pl('pool-events', 'pool-event', neutr).
+noun_sg('pool-tree', 'pool-tree', neutr).
+noun_pl('pool-trees', 'pool-tree', neutr).
+tv_finsg(portions, portion).
+tv_infpl(portion, portion).
+tv_pp(portioned, portion).
+noun_sg('position-gap-error', 'position-gap-error', neutr).
+noun_pl('position-gap-errors', 'position-gap-error', neutr).
+tv_finsg(posts, post).
+tv_infpl(post, post).
+tv_pp(posted, post).
+noun_sg(preflight, preflight, neutr).
+noun_pl(preflights, preflight, neutr).
+noun_sg('preflight-check', 'preflight-check', neutr).
+noun_pl('preflight-checks', 'preflight-check', neutr).
+noun_sg('preflight-finding', 'preflight-finding', neutr).
+noun_pl('preflight-findings', 'preflight-finding', neutr).
+noun_sg('preflight-params', 'preflight-params', neutr).
+noun_pl('preflight-paramses', 'preflight-params', neutr).
+noun_sg('preflight-query', 'preflight-query', neutr).
+noun_pl('preflight-queries', 'preflight-query', neutr).
+noun_sg('preflight-result', 'preflight-result', neutr).
+noun_pl('preflight-results', 'preflight-result', neutr).
+tv_finsg(prepares, prepare).
+tv_infpl(prepare, prepare).
+tv_pp(prepared, prepare).
+noun_sg('prepared-witness', 'prepared-witness', neutr).
+noun_pl('prepared-witnesses', 'prepared-witness', neutr).
+noun_sg(progress, progress, neutr).
+noun_pl(progresses, progress, neutr).
+tv_finsg(proofs, proof).
+tv_infpl(proof, proof).
+tv_pp(proofed, proof).
+noun_sg(proof, proof, neutr).
+noun_pl(proofs, proof, neutr).
+noun_sg('proof-expired-error', 'proof-expired-error', neutr).
+noun_pl('proof-expired-errors', 'proof-expired-error', neutr).
+noun_sg('proof-handle', 'proof-handle', neutr).
+noun_pl('proof-handles', 'proof-handle', neutr).
+noun_sg('proof-handle-invalidated-error', 'proof-handle-invalidated-error', neutr).
+noun_pl('proof-handle-invalidated-errors', 'proof-handle-invalidated-error', neutr).
+noun_sg('proof-progress', 'proof-progress', neutr).
+noun_pl('proof-progresses', 'proof-progress', neutr).
+noun_sg('proof-verification-error', 'proof-verification-error', neutr).
+noun_pl('proof-verification-errors', 'proof-verification-error', neutr).
+tv_finsg(proves, prove).
+tv_infpl(prove, prove).
+tv_pp(proved, prove).
+noun_sg('prove-option', 'prove-option', neutr).
+noun_pl('prove-options', 'prove-option', neutr).
+noun_sg('prove-params', 'prove-params', neutr).
+noun_pl('prove-paramses', 'prove-params', neutr).
+noun_sg('proved-transaction', 'proved-transaction', neutr).
+noun_pl('proved-transactions', 'proved-transaction', neutr).
+noun_sg('prover-adapter', 'prover-adapter', neutr).
+noun_pl('prover-adapters', 'prover-adapter', neutr).
+noun_sg('prover-worker-error', 'prover-worker-error', neutr).
+noun_pl('prover-worker-errors', 'prover-worker-error', neutr).
+noun_sg('prover-worker-handler', 'prover-worker-handler', neutr).
+noun_pl('prover-worker-handlers', 'prover-worker-handler', neutr).
+noun_sg('prover-worker-reply', 'prover-worker-reply', neutr).
+noun_pl('prover-worker-replies', 'prover-worker-reply', neutr).
+noun_sg('prover-worker-request', 'prover-worker-request', neutr).
+noun_pl('prover-worker-requests', 'prover-worker-request', neutr).
+tv_finsg(prunes, prune).
+tv_infpl(prune, prune).
+tv_pp(pruned, prune).
+noun_sg('public-key-backend', 'public-key-backend', neutr).
+noun_pl('public-key-backends', 'public-key-backend', neutr).
+tv_finsg(pushes, push).
+tv_infpl(push, push).
+tv_pp(pushed, push).
+noun_sg('quick-sync', 'quick-sync', neutr).
+noun_pl('quick-syncs', 'quick-sync', neutr).
+noun_sg('quick-sync-reason', 'quick-sync-reason', neutr).
+noun_pl('quick-sync-reasons', 'quick-sync-reason', neutr).
+noun_sg('quick-sync-response', 'quick-sync-response', neutr).
+noun_pl('quick-sync-responses', 'quick-sync-response', neutr).
+noun_sg('quick-sync-schema-error', 'quick-sync-schema-error', neutr).
+noun_pl('quick-sync-schema-errors', 'quick-sync-schema-error', neutr).
+noun_sg('quick-sync-schema-version', 'quick-sync-schema-version', neutr).
+noun_pl('quick-sync-schema-versions', 'quick-sync-schema-version', neutr).
+noun_sg('quick-sync-telemetry', 'quick-sync-telemetry', neutr).
+noun_pl('quick-sync-telemetries', 'quick-sync-telemetry', neutr).
+noun_sg(ragequit, ragequit, neutr).
+noun_pl(ragequits, ragequit, neutr).
+noun_sg('ragequit-asset', 'ragequit-asset', neutr).
+noun_pl('ragequit-assets', 'ragequit-asset', neutr).
+noun_sg('ragequit-note', 'ragequit-note', neutr).
+noun_pl('ragequit-notes', 'ragequit-note', neutr).
+noun_sg('ragequit-note-context', 'ragequit-note-context', neutr).
+noun_pl('ragequit-note-contexts', 'ragequit-note-context', neutr).
+noun_sg('ragequit-note-preimage', 'ragequit-note-preimage', neutr).
+noun_pl('ragequit-note-preimages', 'ragequit-note-preimage', neutr).
+noun_sg('ragequit-preimage-mismatch-error', 'ragequit-preimage-mismatch-error', neutr).
+noun_pl('ragequit-preimage-mismatch-errors', 'ragequit-preimage-mismatch-error', neutr).
+noun_sg(random, random, neutr).
+noun_pl(randoms, random, neutr).
+noun_sg('ranged-fetch-option', 'ranged-fetch-option', neutr).
+noun_pl('ranged-fetch-options', 'ranged-fetch-option', neutr).
+noun_sg(raw, raw, neutr).
+noun_pl(raws, raw, neutr).
+noun_sg('raw-ciphertext', 'raw-ciphertext', neutr).
+noun_pl('raw-ciphertexts', 'raw-ciphertext', neutr).
+noun_sg('raw-commitment-ciphertext', 'raw-commitment-ciphertext', neutr).
+noun_pl('raw-commitment-ciphertexts', 'raw-commitment-ciphertext', neutr).
+noun_sg('raw-nullified-args', 'raw-nullified-args', neutr).
+noun_pl('raw-nullified-argses', 'raw-nullified-args', neutr).
+noun_sg('raw-shield-args', 'raw-shield-args', neutr).
+noun_pl('raw-shield-argses', 'raw-shield-args', neutr).
+noun_sg('raw-shield-ciphertext', 'raw-shield-ciphertext', neutr).
+noun_pl('raw-shield-ciphertexts', 'raw-shield-ciphertext', neutr).
+noun_sg('raw-shield-commitment', 'raw-shield-commitment', neutr).
+noun_pl('raw-shield-commitments', 'raw-shield-commitment', neutr).
+noun_sg('raw-token-data', 'raw-token-data', neutr).
+noun_pl('raw-token-datas', 'raw-token-data', neutr).
+noun_sg('raw-transact-args', 'raw-transact-args', neutr).
+noun_pl('raw-transact-argses', 'raw-transact-args', neutr).
+noun_sg('raw-tx', 'raw-tx', neutr).
+noun_pl('raw-txes', 'raw-tx', neutr).
+noun_sg('raw-unshield-args', 'raw-unshield-args', neutr).
+noun_pl('raw-unshield-argses', 'raw-unshield-args', neutr).
+iv_finsg(reads, read).
+iv_infpl(read, read).
+tv_finsg(reads, read).
+tv_infpl(read, read).
+tv_pp(read, read).
+noun_sg('receive-history', 'receive-history', neutr).
+noun_pl('receive-histories', 'receive-history', neutr).
+noun_sg('received-entry', 'received-entry', neutr).
+noun_pl('received-entries', 'received-entry', neutr).
+noun_sg('received-note', 'received-note', neutr).
+noun_pl('received-notes', 'received-note', neutr).
+noun_sg('receiver-note-key', 'receiver-note-key', neutr).
+noun_pl('receiver-note-keys', 'receiver-note-key', neutr).
+tv_finsg(recognizes, recognize).
+tv_infpl(recognize, recognize).
+tv_pp(recognized, recognize).
+tv_finsg(reconstructs, reconstruct).
+tv_infpl(reconstruct, reconstruct).
+tv_pp(reconstructed, reconstruct).
+noun_sg('reconstruct-history-input', 'reconstruct-history-input', neutr).
+noun_pl('reconstruct-history-inputs', 'reconstruct-history-input', neutr).
+iv_finsg(records, record).
+iv_infpl(record, record).
+tv_finsg(records, record).
+tv_infpl(record, record).
+tv_pp(recorded, record).
+noun_sg('recording-storage', 'recording-storage', neutr).
+noun_pl('recording-storages', 'recording-storage', neutr).
+noun_sg('recording-store', 'recording-store', neutr).
+noun_pl('recording-stores', 'recording-store', neutr).
+noun_sg(recovered, recovered, neutr).
+noun_pl(recovereds, recovered, neutr).
+noun_sg('redeem-and-shield-calldata', 'redeem-and-shield-calldata', neutr).
+noun_pl('redeem-and-shield-calldatas', 'redeem-and-shield-calldata', neutr).
+tv_finsg(rejects, reject).
+tv_infpl(reject, reject).
+tv_pp(rejected, reject).
+noun_sg('relayer-fee', 'relayer-fee', neutr).
+noun_pl('relayer-fees', 'relayer-fee', neutr).
+tv_finsg(releases, release).
+tv_infpl(release, release).
+tv_pp(released, release).
+noun_sg('reorg-recovery-reason', 'reorg-recovery-reason', neutr).
+noun_pl('reorg-recovery-reasons', 'reorg-recovery-reason', neutr).
+tv_finsg(requests, request).
+tv_infpl(request, request).
+tv_pp(requested, request).
+noun_sg('request-from', 'request-from', neutr).
+noun_pl('request-froms', 'request-from', neutr).
+noun_sg('request-payload', 'request-payload', neutr).
+noun_pl('request-payloads', 'request-payload', neutr).
+noun_sg('request-tuple', 'request-tuple', neutr).
+noun_pl('request-tuples', 'request-tuple', neutr).
+iv_finsg(resets, reset).
+iv_infpl(reset, reset).
+tv_finsg(resets, reset).
+tv_infpl(reset, reset).
+tv_pp(reset, reset).
+tv_finsg(resolves, resolve).
+tv_infpl(resolve, resolve).
+tv_pp(resolved, resolve).
+iv_finsg(restores, restore).
+iv_infpl(restore, restore).
+tv_finsg(restores, restore).
+tv_infpl(restore, restore).
+tv_pp(restored, restore).
+iv_finsg(retires, retire).
+iv_infpl(retire, retire).
+tv_finsg(retires, retire).
+tv_infpl(retire, retire).
+tv_pp(retired, retire).
+iv_finsg(roots, root).
+iv_infpl(root, root).
+tv_finsg(roots, root).
+tv_infpl(root, root).
+tv_pp(rooted, root).
+noun_sg(root, root, neutr).
+noun_pl(roots, root, neutr).
+noun_sg('root-mismatch-error', 'root-mismatch-error', neutr).
+noun_pl('root-mismatch-errors', 'root-mismatch-error', neutr).
+noun_sg('roots-invalid', 'roots-invalid', neutr).
+noun_pl('roots-invalids', 'roots-invalid', neutr).
+noun_sg('rpc-config', 'rpc-config', neutr).
+noun_pl('rpc-configs', 'rpc-config', neutr).
+noun_sg('rpc-event-source', 'rpc-event-source', neutr).
+noun_pl('rpc-event-sources', 'rpc-event-source', neutr).
+iv_finsg(runs, run).
+iv_infpl(run, run).
+tv_finsg(runs, run).
+tv_infpl(run, run).
+tv_pp(run, run).
+noun_sg('same-binding', 'same-binding', neutr).
+noun_pl('same-bindings', 'same-binding', neutr).
+tv_finsg(saves, save).
+tv_infpl(save, save).
+tv_pp(saved, save).
+iv_finsg(scans, scan).
+iv_infpl(scan, scan).
+tv_finsg(scans, scan).
+tv_infpl(scan, scan).
+tv_pp(scanned, scan).
+noun_sg('scan-state', 'scan-state', neutr).
+noun_pl('scan-states', 'scan-state', neutr).
+noun_sg('scan-state-key', 'scan-state-key', neutr).
+noun_pl('scan-state-keys', 'scan-state-key', neutr).
+noun_sg('scan-state-snapshot', 'scan-state-snapshot', neutr).
+noun_pl('scan-state-snapshots', 'scan-state-snapshot', neutr).
+tv_finsg(schedules, schedule).
+tv_infpl(schedule, schedule).
+tv_pp(scheduled, schedule).
+noun_sg(scheduled, scheduled, neutr).
+noun_pl(scheduleds, scheduled, neutr).
+noun_sg('scoped-store', 'scoped-store', neutr).
+noun_pl('scoped-stores', 'scoped-store', neutr).
+noun_sg('sdk-context', 'sdk-context', neutr).
+noun_pl('sdk-contexts', 'sdk-context', neutr).
+iv_finsg(seeds, seed).
+iv_infpl(seed, seed).
+tv_finsg(seeds, seed).
+tv_infpl(seed, seed).
+tv_pp(seeded, seed).
+tv_finsg(selects, select).
+tv_infpl(select, select).
+tv_pp(selected, select).
+noun_sg(selection, selection, neutr).
+noun_pl(selections, selection, neutr).
+noun_sg('selection-context', 'selection-context', neutr).
+noun_pl('selection-contexts', 'selection-context', neutr).
+noun_sg('self-metadata', 'self-metadata', neutr).
+noun_pl('self-metadatas', 'self-metadata', neutr).
+tv_finsg(sends, send).
+tv_infpl(send, send).
+tv_pp(sent, send).
+noun_sg('sender-note-key', 'sender-note-key', neutr).
+noun_pl('sender-note-keys', 'sender-note-key', neutr).
+noun_sg('sent-output', 'sent-output', neutr).
+noun_pl('sent-outputs', 'sent-output', neutr).
+noun_sg('sent-recipient', 'sent-recipient', neutr).
+noun_pl('sent-recipients', 'sent-recipient', neutr).
+tv_finsg(serializes, serialize).
+tv_infpl(serialize, serialize).
+tv_pp(serialized, serialize).
+iv_finsg(sets, set).
+iv_infpl(set, set).
+tv_finsg(sets, set).
+tv_infpl(set, set).
+tv_pp(set, set).
+tv_finsg(shapes, shape).
+tv_infpl(shape, shape).
+tv_pp(shaped, shape).
+noun_sg('shape-key', 'shape-key', neutr).
+noun_pl('shape-keys', 'shape-key', neutr).
+iv_finsg(shares, share).
+iv_infpl(share, share).
+tv_finsg(shares, share).
+tv_infpl(share, share).
+tv_pp(shared, share).
+noun_sg('shareable-viewing-key', 'shareable-viewing-key', neutr).
+noun_pl('shareable-viewing-keys', 'shareable-viewing-key', neutr).
+noun_sg('shareable-viewing-key-material', 'shareable-viewing-key-material', neutr).
+noun_pl('shareable-viewing-key-materials', 'shareable-viewing-key-material', neutr).
+tv_finsg(shields, shield).
+tv_infpl(shield, shield).
+tv_pp(shielded, shield).
+noun_sg(shield, shield, neutr).
+noun_pl(shields, shield, neutr).
+noun_sg('shield-ciphertext-arg', 'shield-ciphertext-arg', neutr).
+noun_pl('shield-ciphertext-args', 'shield-ciphertext-arg', neutr).
+noun_sg('shield-commitment', 'shield-commitment', neutr).
+noun_pl('shield-commitments', 'shield-commitment', neutr).
+noun_sg('shield-data', 'shield-data', neutr).
+noun_pl('shield-datas', 'shield-data', neutr).
+noun_sg('shield-fee-note', 'shield-fee-note', neutr).
+noun_pl('shield-fee-notes', 'shield-fee-note', neutr).
+noun_sg('shield-fee-tier', 'shield-fee-tier', neutr).
+noun_pl('shield-fee-tiers', 'shield-fee-tier', neutr).
+noun_sg('shield-intent', 'shield-intent', neutr).
+noun_pl('shield-intents', 'shield-intent', neutr).
+noun_sg('shield-intent-typed-data', 'shield-intent-typed-data', neutr).
+noun_pl('shield-intent-typed-datas', 'shield-intent-typed-data', neutr).
+noun_sg('shield-npk', 'shield-npk', neutr).
+noun_pl('shield-npks', 'shield-npk', neutr).
+noun_sg('shield-private-key', 'shield-private-key', neutr).
+noun_pl('shield-private-keys', 'shield-private-key', neutr).
+noun_sg('shield-request', 'shield-request', neutr).
+noun_pl('shield-requests', 'shield-request', neutr).
+noun_sg('shield-request-input', 'shield-request-input', neutr).
+noun_pl('shield-request-inputs', 'shield-request-input', neutr).
+noun_sg('shields-paused', 'shields-paused', neutr).
+noun_pl('shields-pauseds', 'shields-paused', neutr).
+iv_finsg(signs, sign).
+iv_infpl(sign, sign).
+tv_finsg(signs, sign).
+tv_infpl(sign, sign).
+tv_pp(signed, sign).
+noun_sg('sign-backend', 'sign-backend', neutr).
+noun_pl('sign-backends', 'sign-backend', neutr).
+noun_sg(signer, signer, neutr).
+noun_pl(signers, signer, neutr).
+noun_sg('signer-contract-violation-error', 'signer-contract-violation-error', neutr).
+noun_pl('signer-contract-violation-errors', 'signer-contract-violation-error', neutr).
+noun_sg('signer-holds-key', 'signer-holds-key', neutr).
+noun_pl('signer-holds-keys', 'signer-holds-key', neutr).
+noun_sg('silent-channel', 'silent-channel', neutr).
+noun_pl('silent-channels', 'silent-channel', neutr).
+noun_sg('single-group', 'single-group', neutr).
+noun_pl('single-groups', 'single-group', neutr).
+noun_sg('small-note', 'small-note', neutr).
+noun_pl('small-notes', 'small-note', neutr).
+noun_sg(snarkjs, snarkjs, neutr).
+noun_pl(snarkjses, snarkjs, neutr).
+noun_sg('snarkjs-backend', 'snarkjs-backend', neutr).
+noun_pl('snarkjs-backends', 'snarkjs-backend', neutr).
+noun_sg('snarkjs-proof', 'snarkjs-proof', neutr).
+noun_pl('snarkjs-proofs', 'snarkjs-proof', neutr).
+noun_sg('snarkjs-prover', 'snarkjs-prover', neutr).
+noun_pl('snarkjs-provers', 'snarkjs-prover', neutr).
+tv_finsg(sorts, sort).
+tv_infpl(sort, sort).
+tv_pp(sorted, sort).
+noun_sg(source, source, neutr).
+noun_pl(sources, source, neutr).
+tv_finsg(spends, spend).
+tv_infpl(spend, spend).
+tv_pp(spent, spend).
+noun_sg(spend, spend, neutr).
+noun_pl(spends, spend, neutr).
+noun_sg('spend-bound-params', 'spend-bound-params', neutr).
+noun_pl('spend-bound-paramses', 'spend-bound-params', neutr).
+noun_sg('spend-fee', 'spend-fee', neutr).
+noun_pl('spend-fees', 'spend-fee', neutr).
+noun_sg('spend-intent-context', 'spend-intent-context', neutr).
+noun_pl('spend-intent-contexts', 'spend-intent-context', neutr).
+noun_sg('spend-intent-digest', 'spend-intent-digest', neutr).
+noun_pl('spend-intent-digests', 'spend-intent-digest', neutr).
+noun_sg('spend-pending', 'spend-pending', neutr).
+noun_pl('spend-pendings', 'spend-pending', neutr).
+noun_sg('spend-sign-option', 'spend-sign-option', neutr).
+noun_pl('spend-sign-options', 'spend-sign-option', neutr).
+noun_sg('spend-sign-request', 'spend-sign-request', neutr).
+noun_pl('spend-sign-requests', 'spend-sign-request', neutr).
+noun_sg('spend-signer', 'spend-signer', neutr).
+noun_pl('spend-signers', 'spend-signer', neutr).
+noun_sg('spend-txids', 'spend-txids', neutr).
+noun_pl('spend-txidses', 'spend-txids', neutr).
+noun_sg('spending-public-key', 'spending-public-key', neutr).
+noun_pl('spending-public-keys', 'spending-public-key', neutr).
+noun_sg('spent-nullifier', 'spent-nullifier', neutr).
+noun_pl('spent-nullifiers', 'spent-nullifier', neutr).
+iv_finsg(splits, split).
+iv_infpl(split, split).
+tv_finsg(splits, split).
+tv_infpl(split, split).
+tv_pp(split, split).
+iv_finsg(starts, start).
+iv_infpl(start, start).
+tv_finsg(starts, start).
+tv_infpl(start, start).
+tv_pp(started, start).
+noun_sg(state, state, neutr).
+noun_pl(states, state, neutr).
+noun_sg('state-missing-leaf', 'state-missing-leaf', neutr).
+noun_pl('state-missing-leafs', 'state-missing-leaf', neutr).
+iv_finsg(stops, stop).
+iv_infpl(stop, stop).
+tv_finsg(stops, stop).
+tv_infpl(stop, stop).
+tv_pp(stopped, stop).
+noun_sg('storage-adapter', 'storage-adapter', neutr).
+noun_pl('storage-adapters', 'storage-adapter', neutr).
+noun_sg('storage-conflict-error', 'storage-conflict-error', neutr).
+noun_pl('storage-conflict-errors', 'storage-conflict-error', neutr).
+noun_sg('storage-key', 'storage-key', neutr).
+noun_pl('storage-keys', 'storage-key', neutr).
+noun_sg('storage-namespace', 'storage-namespace', neutr).
+noun_pl('storage-namespaces', 'storage-namespace', neutr).
+noun_sg('storage-op', 'storage-op', neutr).
+noun_pl('storage-ops', 'storage-op', neutr).
+noun_sg('storage-write-option', 'storage-write-option', neutr).
+noun_pl('storage-write-options', 'storage-write-option', neutr).
+tv_finsg(stores, store).
+tv_infpl(store, store).
+tv_pp(stored, store).
+iv_finsg(strips, strip).
+iv_infpl(strip, strip).
+tv_finsg(strips, strip).
+tv_infpl(strip, strip).
+tv_pp(stripped, strip).
+tv_finsg(sums, sum).
+tv_infpl(sum, sum).
+tv_pp(summed, sum).
+noun_sg(supported, supported, neutr).
+noun_pl(supporteds, supported, neutr).
+iv_finsg(sweeps, sweep).
+iv_infpl(sweep, sweep).
+tv_finsg(sweeps, sweep).
+tv_infpl(sweep, sweep).
+tv_pp(swept, sweep).
+noun_sg(sync, sync, neutr).
+noun_pl(syncs, sync, neutr).
+noun_sg('sync-emitter', 'sync-emitter', neutr).
+noun_pl('sync-emitters', 'sync-emitter', neutr).
+noun_sg('sync-event-map', 'sync-event-map', neutr).
+noun_pl('sync-event-maps', 'sync-event-map', neutr).
+noun_sg('sync-window', 'sync-window', neutr).
+noun_pl('sync-windows', 'sync-window', neutr).
+noun_sg('synced-tree', 'synced-tree', neutr).
+noun_pl('synced-trees', 'synced-tree', neutr).
+noun_sg(tag, tag, neutr).
+noun_pl(tags, tag, neutr).
+noun_sg(target, target, neutr).
+noun_pl(targets, target, neutr).
+noun_sg('telemetry-event', 'telemetry-event', neutr).
+noun_pl('telemetry-events', 'telemetry-event', neutr).
+noun_sg('telemetry-event-map', 'telemetry-event-map', neutr).
+noun_pl('telemetry-event-maps', 'telemetry-event-map', neutr).
+noun_sg('telemetry-sink', 'telemetry-sink', neutr).
+noun_pl('telemetry-sinks', 'telemetry-sink', neutr).
+iv_finsg(terminates, terminate).
+iv_infpl(terminate, terminate).
+tv_finsg(terminates, terminate).
+tv_infpl(terminate, terminate).
+tv_pp(terminated, terminate).
+noun_sg('test-shield-note', 'test-shield-note', neutr).
+noun_pl('test-shield-notes', 'test-shield-note', neutr).
+tv_finsg(throws, throw).
+tv_infpl(throw, throw).
+tv_pp(thrown, throw).
+noun_sg(timer, timer, neutr).
+noun_pl(timers, timer, neutr).
+noun_sg(token, token, neutr).
+noun_pl(tokens, token, neutr).
+noun_sg('token-address', 'token-address', neutr).
+noun_pl('token-addresses', 'token-address', neutr).
+noun_sg('token-address-resolver', 'token-address-resolver', neutr).
+noun_pl('token-address-resolvers', 'token-address-resolver', neutr).
+noun_sg('token-balance', 'token-balance', neutr).
+noun_pl('token-balances', 'token-balance', neutr).
+noun_sg('too-fragmented-error', 'too-fragmented-error', neutr).
+noun_pl('too-fragmented-errors', 'too-fragmented-error', neutr).
+noun_sg(total, total, neutr).
+noun_pl(totals, total, neutr).
+tv_finsg(tracks, track).
+tv_infpl(track, track).
+tv_pp(tracked, track).
+noun_sg(transact, transact, neutr).
+noun_pl(transacts, transact, neutr).
+noun_sg('transact-abi', 'transact-abi', neutr).
+noun_pl('transact-abis', 'transact-abi', neutr).
+noun_sg('transact-calldata', 'transact-calldata', neutr).
+noun_pl('transact-calldatas', 'transact-calldata', neutr).
+noun_sg('transact-decoder', 'transact-decoder', neutr).
+noun_pl('transact-decoders', 'transact-decoder', neutr).
+noun_sg('transaction-bound-params', 'transaction-bound-params', neutr).
+noun_pl('transaction-bound-paramses', 'transaction-bound-params', neutr).
+noun_sg('transaction-data', 'transaction-data', neutr).
+noun_pl('transaction-datas', 'transaction-data', neutr).
+noun_sg('transaction-struct', 'transaction-struct', neutr).
+noun_pl('transaction-structs', 'transaction-struct', neutr).
+iv_finsg(transfers, transfer).
+iv_infpl(transfer, transfer).
+tv_finsg(transfers, transfer).
+tv_infpl(transfer, transfer).
+tv_pp(transferred, transfer).
+noun_sg(transfer, transfer, neutr).
+noun_pl(transfers, transfer, neutr).
+noun_sg('transfer-after', 'transfer-after', neutr).
+noun_pl('transfer-afters', 'transfer-after', neutr).
+noun_sg('transfer-note', 'transfer-note', neutr).
+noun_pl('transfer-notes', 'transfer-note', neutr).
+noun_sg('transfer-output-request', 'transfer-output-request', neutr).
+noun_pl('transfer-output-requests', 'transfer-output-request', neutr).
+iv_finsg(tries, try).
+iv_infpl(try, try).
+tv_finsg(tries, try).
+tv_infpl(try, try).
+tv_pp(tried, try).
+noun_sg(tuple, tuple, neutr).
+noun_pl(tuples, tuple, neutr).
+noun_sg(txo, txo, neutr).
+noun_pl(txos, txo, neutr).
+noun_sg(txos, txos, neutr).
+noun_pl(txoses, txos, neutr).
+tv_finsg(types, type).
+tv_infpl(type, type).
+tv_pp(typed, type).
+iv_finsg(unpacks, unpack).
+iv_infpl(unpack, unpack).
+tv_finsg(unpacks, unpack).
+tv_infpl(unpack, unpack).
+tv_pp(unpacked, unpack).
+noun_sg(unshield, unshield, neutr).
+noun_pl(unshields, unshield, neutr).
+noun_sg('unshield-shape', 'unshield-shape', neutr).
+noun_pl('unshield-shapes', 'unshield-shape', neutr).
+noun_sg(unsubscribe, unsubscribe, neutr).
+noun_pl(unsubscribes, unsubscribe, neutr).
+noun_sg('unsupported-circuit-shape-error', 'unsupported-circuit-shape-error', neutr).
+noun_pl('unsupported-circuit-shape-errors', 'unsupported-circuit-shape-error', neutr).
+noun_sg('up-shield-fee', 'up-shield-fee', neutr).
+noun_pl('up-shield-fees', 'up-shield-fee', neutr).
+noun_sg(url, url, neutr).
+noun_pl(urls, url, neutr).
+noun_sg(usable, usable, neutr).
+noun_pl(usables, usable, neutr).
+noun_sg('usdc-fee', 'usdc-fee', neutr).
+noun_pl('usdc-fees', 'usdc-fee', neutr).
+noun_sg('utxo-merkletree', 'utxo-merkletree', neutr).
+noun_pl('utxo-merkletrees', 'utxo-merkletree', neutr).
+noun_sg('valid-baby-jubjub-public-key', 'valid-baby-jubjub-public-key', neutr).
+noun_pl('valid-baby-jubjub-public-keys', 'valid-baby-jubjub-public-key', neutr).
+noun_sg('valid-viewing-private-key', 'valid-viewing-private-key', neutr).
+noun_pl('valid-viewing-private-keys', 'valid-viewing-private-key', neutr).
+tv_finsg(validates, validate).
+tv_infpl(validate, validate).
+tv_pp(validated, validate).
+tv_finsg(values, value).
+tv_infpl(value, value).
+tv_pp(valued, value).
+noun_sg(vector, vector, neutr).
+noun_pl(vectors, vector, neutr).
+noun_sg('verified-artifact-source', 'verified-artifact-source', neutr).
+noun_pl('verified-artifact-sources', 'verified-artifact-source', neutr).
+tv_finsg(verifies, verify).
+tv_infpl(verify, verify).
+tv_pp(verified, verify).
+noun_sg(version, version, neutr).
+noun_pl(versions, version, neutr).
+tv_finsg(views, view).
+tv_infpl(view, view).
+tv_pp(viewed, view).
+noun_sg('view-only-identity', 'view-only-identity', neutr).
+noun_pl('view-only-identities', 'view-only-identity', neutr).
+noun_sg('viewing-key', 'viewing-key', neutr).
+noun_pl('viewing-keys', 'viewing-key', neutr).
+iv_finsg(visits, visit).
+iv_infpl(visit, visit).
+tv_finsg(visits, visit).
+tv_infpl(visit, visit).
+tv_pp(visited, visit).
+noun_sg(wallet, wallet, neutr).
+noun_pl(wallets, wallet, neutr).
+noun_sg('wallet-decryptors', 'wallet-decryptors', neutr).
+noun_pl('wallet-decryptorses', 'wallet-decryptors', neutr).
+noun_sg('wallet-factory', 'wallet-factory', neutr).
+noun_pl('wallet-factories', 'wallet-factory', neutr).
+noun_sg('wallet-info', 'wallet-info', neutr).
+noun_pl('wallet-infos', 'wallet-info', neutr).
+noun_sg('wallet-key', 'wallet-key', neutr).
+noun_pl('wallet-keys', 'wallet-key', neutr).
+noun_sg('wallet-scan-state', 'wallet-scan-state', neutr).
+noun_pl('wallet-scan-states', 'wallet-scan-state', neutr).
+noun_sg('wallet-storage', 'wallet-storage', neutr).
+noun_pl('wallet-storages', 'wallet-storage', neutr).
+noun_sg('wallet-storage-key', 'wallet-storage-key', neutr).
+noun_pl('wallet-storage-keys', 'wallet-storage-key', neutr).
+noun_sg(where, where, neutr).
+noun_pl(wheres, where, neutr).
+noun_sg(window, window, neutr).
+noun_pl(windows, window, neutr).
+noun_sg('wire-commitment-ciphertext', 'wire-commitment-ciphertext', neutr).
+noun_pl('wire-commitment-ciphertexts', 'wire-commitment-ciphertext', neutr).
+noun_sg('wire-nullifier', 'wire-nullifier', neutr).
+noun_pl('wire-nullifiers', 'wire-nullifier', neutr).
+noun_sg('wire-shield-commitment', 'wire-shield-commitment', neutr).
+noun_pl('wire-shield-commitments', 'wire-shield-commitment', neutr).
+noun_sg('wire-token-data', 'wire-token-data', neutr).
+noun_pl('wire-token-datas', 'wire-token-data', neutr).
+noun_sg('wire-transact-commitment', 'wire-transact-commitment', neutr).
+noun_pl('wire-transact-commitments', 'wire-transact-commitment', neutr).
+noun_sg('wire-unshield', 'wire-unshield', neutr).
+noun_pl('wire-unshields', 'wire-unshield', neutr).
+noun_sg(within, within, neutr).
+noun_pl(withins, within, neutr).
+noun_sg('within-tree', 'within-tree', neutr).
+noun_pl('within-trees', 'within-tree', neutr).
+tv_finsg(witnesses, witness).
+tv_infpl(witness, witness).
+tv_pp(witnessed, witness).
+noun_sg(witness, witness, neutr).
+noun_pl(witnesses, witness, neutr).
+noun_sg('witness-input', 'witness-input', neutr).
+noun_pl('witness-inputs', 'witness-input', neutr).
+noun_sg('witness-output-request', 'witness-output-request', neutr).
+noun_pl('witness-output-requests', 'witness-output-request', neutr).
+noun_sg('witness-sender-context', 'witness-sender-context', neutr).
+noun_pl('witness-sender-contexts', 'witness-sender-context', neutr).
+tv_finsg(words, word).
+tv_infpl(word, word).
+tv_pp(worded, word).
+noun_sg(worker, worker, neutr).
+noun_pl(workers, worker, neutr).
+noun_sg('worker-channel', 'worker-channel', neutr).
+noun_pl('worker-channels', 'worker-channel', neutr).
+noun_sg('worker-prover', 'worker-prover', neutr).
+noun_pl('worker-provers', 'worker-prover', neutr).
+iv_finsg(writes, write).
+iv_infpl(write, write).
+tv_finsg(writes, write).
+tv_infpl(write, write).
+tv_pp(written, write).
+noun_sg('yield-deposit-binding', 'yield-deposit-binding', neutr).
+noun_pl('yield-deposit-bindings', 'yield-deposit-binding', neutr).
+noun_sg('yield-redeem-binding', 'yield-redeem-binding', neutr).
+noun_pl('yield-redeem-bindings', 'yield-redeem-binding', neutr).
+noun_sg(zero, zero, neutr).
+noun_pl(zeros, zero, neutr).
