@@ -1,0 +1,73 @@
+{
+  "id": "derived-ars-04d",
+  "original_statement": "What must hold? State the invariant or expectation this concerns. If a transaction serializes bound params with publicOutputs then the bound params carry ownerField.\nWhat holds now? Describe the current, observed state. Decoded and serialized transactions expose only seven bound params fields, ownerField and publicOutputs are absent, and scripts/verify-charter-bound-params.mjs does not exist.\nHow do you see it? Describe exactly how to observe this for yourself \u2014 the steps to reproduce, or how you would demo it. The BoundParams verification output reports nine_field_bound_params_ok equal to true, typecheck_ok equal to true, and tx_tests_ok equal to true as JSON.\nWhat constraints apply? State them in plain prose. CLI oracle: node scripts/verify-charter-bound-params.mjs returning single-line JSON {ok, nine_field_bound_params_ok, typecheck_ok, tx_tests_ok} (exit 0 iff ok===true, timeout_seconds 300). Update TRANSACTION_STRUCT, RawTx, and decodeOne in src/tx/decode.ts, TransactionBoundParams and transactionToTuple in src/tx/serialize.ts, DecodedBoundParams in src/tx/index.ts, and hashSpendBoundParams/witness assembly in src/tx/witness.ts (and vendor/railgun-engine ONLY if hashBoundParams requires updating, adding DIVERGES FROM UPSTREAM marker) to support the 9-field BoundParams tuple: (uint16 treeNumber, uint72 minGasPrice, uint8 unshield, uint64 chainID, address adaptContract, bytes32 adaptParams, CommitmentCiphertext[] commitmentCiphertext, bytes32 ownerField, CommitmentPreimage[] publicOutputs), defaulting ownerField to 0x00..00 and publicOutputs to [] when omitted in high-level callers while decoding/encoding all 9 fields faithfully. Add scripts/verify-charter-bound-params.mjs (running npm ci --offline --no-audit --no-fund, typecheck, and vitest on src/tx/decode.test.ts, src/tx/serialize.test.ts, src/tx/witness.test.ts without adding npm dependencies so flake npmDeps cache remains unchanged) and add matching unit tests in src/tx/decode.test.ts and src/tx/serialize.test.ts. Keep check-vendor-divergence and pre-commit green. Use scripts/verify-charter-bound-params.mjs with interpreter node and args [] as the behavior oracle.\nWhere does this apply? (e.g. gateway route, mobile screen, CLI verb) src/tx/decode.ts, src/tx/serialize.ts, src/tx/index.ts, src/tx/witness.ts, scripts/verify-charter-bound-params.mjs (new)",
+  "restatement": "If a transaction serializes a bound-param X1 and a publicoutputs then the bound-param X1 carries an ownerfield.",
+  "restatement_clauses": [
+    {
+      "id": "g0",
+      "text": "If a transaction serializes a bound-param X1 and a publicoutputs then the bound-param X1 carries an ownerfield."
+    }
+  ],
+  "goal": "If a transaction serializes a bound-param X1 and a publicoutputs then the bound-param X1 carries an ownerfield.",
+  "acceptance_criteria": [
+    "If a transaction serializes a bound-param X1 and a publicoutputs then the bound-param X1 carries an ownerfield. (behavior #1)"
+  ],
+  "request_clauses": [
+    {
+      "id": "c1",
+      "text": "If a transaction serializes a bound-param X1 and a publicoutputs then the bound-param X1 carries an ownerfield. (behavior #1)"
+    }
+  ],
+  "acceptance_tests": [
+    {
+      "description": "If a transaction serializes a bound-param X1 and a publicoutputs then the bound-param X1 carries an ownerfield. (behavior #1)",
+      "max_runs": 1,
+      "proves": "If a transaction serializes a bound-param X1 and a publicoutputs then the bound-param X1 carries an ownerfield. via behavior check #1",
+      "restatement_clause_id": "g0",
+      "then": [
+        {
+          "field": "",
+          "observe": "exit_code",
+          "op": "eq",
+          "value": 0
+        },
+        {
+          "field": "ok",
+          "observe": "stdout_json",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "field": "nine_field_bound_params_ok",
+          "observe": "stdout_json",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "field": "typecheck_ok",
+          "observe": "stdout_json",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "field": "tx_tests_ok",
+          "observe": "stdout_json",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "timeout_seconds": 300,
+      "type": "behavior",
+      "when": {
+        "args": [],
+        "interpreter": "node",
+        "script": "scripts/verify-charter-bound-params.mjs",
+        "stdin": ""
+      },
+      "clause_id": "c1"
+    }
+  ],
+  "declared_new_entrypoints": [
+    "scripts/verify-charter-bound-params.mjs"
+  ]
+}
