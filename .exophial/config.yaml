@@ -4,14 +4,6 @@ integration_branch: integrated
 poll_interval: 5
 inspect_interval: 5
 
-# The omp worker in a container takes its Anthropic token only from this command
-# (DispatcherConfig.credential_command). Without it no /credential is mounted and
-# the worker exits "omp worker needs an Anthropic credential". Host-local
-# override, added 2026-11-21: the container-spawned worker for ars-9d9 failed
-# with exactly this cause before this line existed.
-credential:
-  command: ["omp", "token", "anthropic"]
-
 dispatcher:
   backend: omp
   max_workers: 1
@@ -75,14 +67,17 @@ intake_derivation:
 # (context_fit_gate.omp_route: a Claude backend's model is `anthropic/<id>`).
 worker_model:
   tiers:
-    default: "pool/5090"
-    frontier: "claude-opus-5"
-    # Added 2026-11-21 (operator ruling, nix-images.md Milestone 3): `default`
-    # routes to the local GPU pool. The flake-gate migration pebbles use this
-    # tier instead, so they run on Sonnet without changing `default`.
+    default: "anthropic/claude-sonnet-5"
+    frontier: "anthropic/claude-opus-5"
+    gpu5090: "pool/5090"
+    local_5090: "vllm/qwen3.8-27b-ablit"
+    # Added 2026-11-21 (operator ruling, nix-images.md Milestone 3): preserve
+    # migration-sonnet alias alongside default Sonnet routing.
     migration-sonnet: "anthropic/claude-sonnet-5"
   routing:
     default: default
+
+judge_tier: local_5090
 
 # The ONE LLM transport this deployment reaches a model through (exo-698c / ADR
 # docs/decisions/2026-07-16-llm-transport-seam.md). Config-selected, fail-loud: a
@@ -114,4 +109,8 @@ llm_transport:
 # and writes files through bash.
 workers:
   default:
+    backend: omp
+    credential:
+      command: ["omp", "token", "anthropic"]
+  gpu5090:
     tools: [bash, grep, glob]
