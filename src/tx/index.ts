@@ -4,7 +4,7 @@
 import type { CircuitShape } from '../prover/index';
 import type { CommitmentCiphertextV2, ReceiverNoteKeys, TXO } from '../sync/index';
 import type { TokenDataGetter, Chain } from '../core/index';
-import type { TransactionData } from './serialize';
+import type { TransactionData, CommitmentPreimage } from './serialize';
 
 /**
  * Mirrors the relayer `GET /fees` response. Planning doesn't take a quote — it takes an explicit
@@ -33,6 +33,10 @@ export interface DecodedBoundParams {
   readonly chainID: bigint;
   readonly adaptContract: `0x${string}`;
   readonly adaptParams: `0x${string}`;
+  /** P2a: the circuit's public owner input — zero (`0x0…0`) for a non-owned transaction. */
+  readonly ownerField: `0x${string}`;
+  /** P2a: plaintext preimages for contract-owned outputs — empty for an ordinary transact. */
+  readonly publicOutputs: readonly CommitmentPreimage[];
   /**
    * The binding recovered from the WRAPPER calldata's plaintext args (not from `adaptParams` — that
    * is a one-way keccak commitment). Present only when decoding a wrapper entry point that carries
@@ -223,7 +227,7 @@ export type { ShieldData, CrossChainShieldIntent, CrossChainShieldIntentTypedDat
 
 // transact() calldata serializer (inverse of decodeTransact) — proof G2 swap + Transaction structs.
 export { buildTransactCalldata, transactionToTuple } from './serialize';
-export type { TransactionData, TransactionBoundParams } from './serialize';
+export type { TransactionData, TransactionBoundParams, CommitmentPreimage } from './serialize';
 
 // Preflight — failed findings (from `wallet.preflight`) as typed errors, and the cross-chain-unshield test.
 export { assertPreflight, isCrossChainUnshield } from './preflight';

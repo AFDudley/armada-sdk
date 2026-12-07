@@ -13,7 +13,22 @@ const b32 = (n: bigint): string => `0x${n.toString(16).padStart(64, '0')}`;
 const hx = (s: string): string => (s.startsWith('0x') ? s : `0x${s}`);
 const bytesToHex = (b: Uint8Array): string => `0x${Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')}`;
 
-/** The bound params carried on a Transaction (with the output note ciphertexts). */
+/** The on-chain `CommitmentPreimage` struct (`npk`, `token{tokenType,tokenAddress,tokenSubID}`, `value`) —
+ * the unshield payout AND each contract-owned `publicOutputs[]` entry share this shape (IArmadaPool.sol). */
+export interface CommitmentPreimage {
+  readonly npk: bigint;
+  readonly tokenType: number;
+  readonly tokenAddress: `0x${string}`;
+  readonly tokenSubID: bigint;
+  readonly value: bigint;
+}
+
+/**
+ * The bound params carried on a Transaction (with the output note ciphertexts) — the canonical 9-field
+ * Charter `BoundParams` (IArmadaPool.sol): `ownerField`/`publicOutputs` are the P2a contract-owned-spend
+ * fields, zero/empty on an ordinary transact. NOT all of these enter `boundParamsHash` — only the first
+ * seven (`BoundParamsCore`, `PoolContract.lean`'s `boundParamsHash`) do; see `hashSpendBoundParams`.
+ */
 export interface TransactionBoundParams {
   readonly treeNumber: number;
   readonly minGasPrice: bigint;
@@ -22,6 +37,8 @@ export interface TransactionBoundParams {
   readonly adaptContract: `0x${string}`;
   readonly adaptParams: `0x${string}`;
   readonly commitmentCiphertext: readonly CommitmentCiphertextV2[];
+  readonly ownerField: `0x${string}`;
+  readonly publicOutputs: readonly CommitmentPreimage[];
 }
 
 /** One proved Transaction ready for calldata serialization. */
@@ -32,13 +49,7 @@ export interface TransactionData {
   readonly commitments: readonly bigint[];
   readonly boundParams: TransactionBoundParams;
   /** Present only for unshields (UnshieldType != NONE). */
-  readonly unshieldPreimage?: {
-    readonly npk: bigint;
-    readonly tokenType: number;
-    readonly tokenAddress: `0x${string}`;
-    readonly tokenSubID: bigint;
-    readonly value: bigint;
-  };
+  readonly unshieldPreimage?: CommitmentPreimage;
 }
 
 const ZERO_PREIMAGE = [b32(0n), [0, '0x0000000000000000000000000000000000000000', 0n], 0n];
@@ -51,6 +62,10 @@ function ciphertextTuple(ct: CommitmentCiphertextV2): unknown[] {
     hx(ct.annotationData),
     hx(ct.memo),
   ];
+}
+
+function preimageTuple(p: CommitmentPreimage): unknown[] {
+  return [b32(p.npk), [p.tokenType, p.tokenAddress, p.tokenSubID], p.value];
 }
 
 /**
@@ -78,19 +93,16 @@ function proofTuple(p: Groth16Proof): unknown[] {
  */
 export function transactionToTuple(tx: TransactionData): unknown[] {
   const bp = tx.boundParams;
-  const preimage = tx.unshieldPreimage
-    ? [
-        b32(tx.unshieldPreimage.npk),
-        [tx.unshieldPreimage.tokenType, tx.unshieldPreimage.tokenAddress, tx.unshieldPreimage.tokenSubID],
-        tx.unshieldPreimage.value,
-      ]
-    : ZERO_PREIMAGE;
+  const preimage = tx.unshieldPreimage ? preimageTuple(tx.unshieldPreimage) : ZERO_PREIMAGE;
   return [
     proofTuple(tx.proof),
     b32(tx.merkleRoot),
     tx.nullifiers.map(b32),
     tx.commitments.map(b32),
-    [bp.treeNumber, bp.minGasPrice, bp.unshield, bp.chainID, bp.adaptContract, bp.adaptParams, bp.commitmentCiphertext.map(ciphertextTuple)],
+    [
+      bp.treeNumber, bp.minGasPrice, bp.unshield, bp.chainID, bp.adaptContract, bp.adaptParams,
+      bp.commitmentCiphertext.map(ciphertextTuple), bp.ownerField, bp.publicOutputs.map(preimageTuple),
+    ],
     preimage,
   ];
 }

@@ -285,6 +285,8 @@ describe('planWitnessInputs — the plan owns its merkle proofs (SPEC §4.6, pla
       treeNumber: 0, minGasPrice: 0n, unshield: 0, chainID: 31337n,
       adaptContract: '0x0000000000000000000000000000000000000000',
       adaptParams: `0x${'00'.repeat(32)}`,
+      ownerField: `0x${'00'.repeat(32)}`,
+      publicOutputs: [],
     },
     selectedInputs: merkleProofs.map((_, i) => txo(0, 6n, USDC_HASH, i)),
     merkleProofs,

@@ -176,6 +176,8 @@ export function assembleSelection(params: SelectionContext, cover: Cover, parts:
     chainID: params.chainID,
     adaptContract: parts.unshield ? params.unshield?.adaptContract ?? ZERO_ADDRESS : ZERO_ADDRESS,
     adaptParams: parts.unshield ? params.unshield?.adaptParams ?? ZERO_BYTES32 : ZERO_BYTES32,
+    ownerField: ZERO_BYTES32,
+    publicOutputs: [],
     ...(parts.unshield && adaptBinding !== undefined ? { decodedAdaptParams: adaptBinding } : {}),
   };
 

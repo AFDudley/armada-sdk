@@ -9,8 +9,8 @@ import type { ShieldRequest } from './shield';
 import type { ShieldData } from './gasless-cross-chain-shield';
 import { InvalidRequestError } from '../errors';
 
-// The wrapper entry points, byte-exact against the deployed contracts (selectors 0x2bcba06a /
-// 0xf2987ad1 / 0x7e220759). Each embeds the on-chain `Transaction` at arg 0.
+// The wrapper entry points, byte-exact against the deployed contracts (selectors 0xd7b5dd30 /
+// 0x11dd9dcf / 0x4ad454fa — recomputed for the 9-field Charter `BoundParams`, ars-04d).
 const WRAPPER_ABI = [
   `function atomicCrossChainUnshield(${TRANSACTION_STRUCT} _transaction, uint32 destinationDomain, address finalRecipient, uint256 maxFee, bytes32 uniqueNonce) returns (uint64)`,
   `function lendAndShield(${TRANSACTION_STRUCT} _transaction, bytes32 _npk, (bytes32[3] encryptedBundle, bytes32 shieldKey) _shieldCiphertext) returns (uint256)`,
