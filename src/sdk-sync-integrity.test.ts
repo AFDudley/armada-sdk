@@ -443,7 +443,10 @@ describe('SYNC-3: an indexer cannot misstate the value or token of a shield the 
     const real = await pushShield(10, keyset, 1_000_000n);
     chain.head = 30;
     const lied: DecodedShieldCommitment = { ...real, value: 1_000_000_000_000n }; // hash unchanged
-    const body = serializeQuickSync({ shields: [lied], transacts: [], nullifiers: [], unshields: [] }, 30);
+    const body = serializeQuickSync(
+      { shields: [lied], transacts: [], nullifiers: [], unshields: [], transactOwned: [], preimagesRecorded: [] },
+      30,
+    );
     const events: { event: string; data: unknown }[] = [];
     const sdk = await createArmadaSdk(
       cfg({

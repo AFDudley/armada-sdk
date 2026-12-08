@@ -7,6 +7,8 @@ import type {
   DecodedTransactCommitment,
   DecodedNullifier,
   DecodedUnshield,
+  DecodedTransactOwnedCommitment,
+  DecodedPreimageRecorded,
 } from './event-decoder';
 import type { CommitmentCiphertextV2 } from './note-crypto';
 import { QuickSyncSchemaError } from '../errors';
@@ -16,7 +18,7 @@ import { QuickSyncSchemaError } from '../errors';
  * `parseQuickSync` rejects anything it doesn't recognize, so a producer/consumer skew fails loudly
  * rather than silently mis-scanning.
  */
-export const QUICK_SYNC_SCHEMA_VERSION = 1;
+export const QUICK_SYNC_SCHEMA_VERSION = 2;
 
 // ── Wire shapes: a JSON-safe projection of DecodedPoolEvents ─────────────────
 // The scanner's native types carry `bigint` (value/fee/nullifier) and `Uint8Array` (blinded keys),
@@ -76,6 +78,20 @@ export interface WireUnshield {
   readonly txid: string;
 }
 
+export interface WireTransactOwnedCommitment {
+  readonly tree: number;
+  readonly position: number;
+  readonly blockNumber: number;
+  readonly txid: string;
+  readonly hash: string;
+}
+
+export interface WirePreimageRecorded {
+  readonly commitment: string;
+  readonly blockNumber: number;
+  readonly txid: string;
+}
+
 /**
  * The full quick-sync response envelope. `syncedThroughBlock` is the highest block the indexer has
  * fully covered — it may lag the requested range's head, in which case the SDK RPC-covers the tail.
@@ -87,6 +103,8 @@ export interface QuickSyncResponse {
   readonly transacts: readonly WireTransactCommitment[];
   readonly nullifiers: readonly WireNullifier[];
   readonly unshields: readonly WireUnshield[];
+  readonly transactOwned: readonly WireTransactOwnedCommitment[];
+  readonly preimagesRecorded: readonly WirePreimageRecorded[];
 }
 
 // ── Serialize (producer side; also used by tests + any SDK-side indexer) ─────
@@ -150,6 +168,18 @@ export function serializeQuickSync(
       fee: u.fee.toString(),
       blockNumber: u.blockNumber,
       txid: u.txid,
+    })),
+    transactOwned: events.transactOwned.map((t) => ({
+      tree: t.tree,
+      position: t.position,
+      blockNumber: t.blockNumber,
+      txid: t.txid,
+      hash: t.hash,
+    })),
+    preimagesRecorded: events.preimagesRecorded.map((p) => ({
+      commitment: p.commitment,
+      blockNumber: p.blockNumber,
+      txid: p.txid,
     })),
   };
 }
@@ -282,6 +312,26 @@ function parseUnshield(v: unknown, i: number): DecodedUnshield {
   };
 }
 
+function parseTransactOwned(v: unknown, i: number): DecodedTransactOwnedCommitment {
+  if (!isObject(v)) throw new QuickSyncSchemaError(`quick-sync: transactOwned[${i}] must be an object`);
+  return {
+    tree: num(v.tree, `transactOwned[${i}].tree`),
+    position: num(v.position, `transactOwned[${i}].position`, LEAVES_PER_TREE - 1),
+    blockNumber: num(v.blockNumber, `transactOwned[${i}].blockNumber`),
+    txid: str(v.txid, `transactOwned[${i}].txid`),
+    hash: str(v.hash, `transactOwned[${i}].hash`),
+  };
+}
+
+function parsePreimageRecorded(v: unknown, i: number): DecodedPreimageRecorded {
+  if (!isObject(v)) throw new QuickSyncSchemaError(`quick-sync: preimagesRecorded[${i}] must be an object`);
+  return {
+    commitment: str(v.commitment, `preimagesRecorded[${i}].commitment`),
+    blockNumber: num(v.blockNumber, `preimagesRecorded[${i}].blockNumber`),
+    txid: str(v.txid, `preimagesRecorded[${i}].txid`),
+  };
+}
+
 /**
  * Validate + decode a quick-sync response into the scanner's native `DecodedPoolEvents` plus the
  * indexer's `syncedThroughBlock`. Throws `QuickSyncSchemaError` (code `QUICK_SYNC_SCHEMA`) on any
@@ -301,15 +351,19 @@ export function parseQuickSync(raw: unknown): {
     !Array.isArray(raw.shields) ||
     !Array.isArray(raw.transacts) ||
     !Array.isArray(raw.nullifiers) ||
-    !Array.isArray(raw.unshields)
+    !Array.isArray(raw.unshields) ||
+    !Array.isArray(raw.transactOwned) ||
+    !Array.isArray(raw.preimagesRecorded)
   )
-    throw new QuickSyncSchemaError('quick-sync: shields/transacts/nullifiers/unshields must be arrays');
+    throw new QuickSyncSchemaError('quick-sync: shields/transacts/nullifiers/unshields/transactOwned/preimagesRecorded must be arrays');
   return {
     events: {
       shields: raw.shields.map(parseShield),
       transacts: raw.transacts.map(parseTransact),
       nullifiers: raw.nullifiers.map(parseNullifier),
       unshields: raw.unshields.map(parseUnshield),
+      transactOwned: raw.transactOwned.map(parseTransactOwned),
+      preimagesRecorded: raw.preimagesRecorded.map(parsePreimageRecorded),
     },
     syncedThroughBlock,
   };

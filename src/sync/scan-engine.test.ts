@@ -42,7 +42,9 @@ const mkShield = (tree: number, position: number, hash: string, value = 0n, fee?
   ...(fee === undefined ? {} : { fee }),
 });
 
-const noEvents = (): DecodedPoolEvents => ({ shields: [], transacts: [], nullifiers: [], unshields: [] });
+const noEvents = (): DecodedPoolEvents => ({
+  shields: [], transacts: [], nullifiers: [], unshields: [], transactOwned: [], preimagesRecorded: [],
+});
 
 describe('wallet scan orchestrator (§4.4)', () => {
   beforeAll(async () => {

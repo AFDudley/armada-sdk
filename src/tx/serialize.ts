@@ -1,13 +1,14 @@
-// ABOUTME: transact() calldata serializer (SPEC §4.6) — the inverse of decodeTransact. Encodes proved
-// ABOUTME: Transaction structs (SnarkProof with the on-chain G2 coordinate swap) into transact() calldata.
+// ABOUTME: transact()/transactOwned() calldata serializer (SPEC §4.6) — the inverse of decodeTransact.
+// ABOUTME: Encodes proved Transaction structs (SnarkProof with the on-chain G2 coordinate swap).
 
 import { Interface } from 'ethers';
-import { TRANSACT_ABI } from './decode';
+import { TRANSACT_ABI, TRANSACT_OWNED_ABI } from './decode';
 import type { TransactCalldata } from './index';
 import type { Groth16Proof } from '../prover/index';
 import type { CommitmentCiphertextV2 } from '../sync/index';
 
 const iface = new Interface(TRANSACT_ABI as unknown as string[]);
+const ownedIface = new Interface(TRANSACT_OWNED_ABI as unknown as string[]);
 
 const b32 = (n: bigint): string => `0x${n.toString(16).padStart(64, '0')}`;
 const hx = (s: string): string => (s.startsWith('0x') ? s : `0x${s}`);
@@ -113,5 +114,15 @@ export function transactionToTuple(tx: TransactionData): unknown[] {
  */
 export function buildTransactCalldata(transactions: readonly TransactionData[], poolAddress: `0x${string}`): TransactCalldata {
   const data = iface.encodeFunctionData('transact', [transactions.map(transactionToTuple)]) as `0x${string}`;
+  return { to: poolAddress, data, value: 0n };
+}
+
+/**
+ * Serialize proved transactions into `transactOwned(Transaction[])` calldata — the P2a contract-owned
+ * spend path (ITransactModule.sol): the pool checks `msg.sender == boundParams.ownerField` instead of
+ * an EdDSA signature. `to` is the pool address; `value` is 0.
+ */
+export function buildTransactOwnedCalldata(transactions: readonly TransactionData[], poolAddress: `0x${string}`): TransactCalldata {
+  const data = ownedIface.encodeFunctionData('transactOwned', [transactions.map(transactionToTuple)]) as `0x${string}`;
   return { to: poolAddress, data, value: 0n };
 }

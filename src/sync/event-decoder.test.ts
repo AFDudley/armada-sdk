@@ -12,10 +12,16 @@ import {
   formatShieldEvent,
   formatTransactEvent,
   formatNullifiedEvent,
+  formatUnshieldEvent,
+  formatTransactOwnedEvent,
+  formatPreimageRecordedEvent,
   decodePoolEvents,
   type RawShieldArgs,
   type RawTransactArgs,
   type RawNullifiedArgs,
+  type RawUnshieldArgs,
+  type RawTransactOwnedArgs,
+  type RawPreimageRecordedArgs,
   type ParsedPoolLog,
 } from './event-decoder';
 import { createTransferNote, encryptNoteToReceiver } from './note-crypto';
@@ -151,5 +157,95 @@ describe('pool event decoder (§4.4)', () => {
     expect(out.nullifiers[0]!.tree).toBe(1);
     expect(out.shields).toHaveLength(0);
     expect(out.transacts).toHaveLength(0);
+  });
+
+  // Independently-computed oracle (NOT derived from this SDK): topic0 = keccak256(canonical event
+  // signature), cross-checked via `cast sig-event` (foundry, external tool) against the REAL compiled
+  // `IShieldModule`/`ITransactModule` artifacts (armada-poc). A drift here means POOL_V2_EVENT_ABI no
+  // longer matches the deployed contract's log topics — every scan would silently stop seeing the event.
+  it('matches the real IShieldModule/ITransactModule event topic0 hashes (cast sig-event oracle)', () => {
+    const iface = new Interface(POOL_V2_EVENT_ABI);
+    const EXPECTED_TOPIC0: Record<string, string> = {
+      Shield: '0x3a5b9dc26075a3801a6ddccf95fec485bb7500a91b44cec1add984c21ee6db3b',
+      Transact: '0x56a618cda1e34057b7f849a5792f6c8587a2dbe11c83d0254e72cb3daffda7d1',
+      Nullified: '0x781745c57906dc2f175fec80a9c691744c91c48a34a83672c41c2604774eb11f',
+      Unshield: '0xd93cf895c7d5b2cd7dc7a098b678b3089f37d91f48d9b83a0800a91cbdf05284',
+      TransactOwned: '0xf019f72ed84b880c6263ca00ffc032c2a2ff3c8af7b12065f270cace1289011c',
+      PreimageRecorded: '0x88f8278de139dad8c57a9a75971ecaa4288d0f3c9218e5933e637d0efc2781d6',
+    };
+    for (const [name, expected] of Object.entries(EXPECTED_TOPIC0)) {
+      expect(iface.getEvent(name)!.topicHash).toBe(expected);
+    }
+  });
+
+  it('decodes a Shield event with a single commitment', () => {
+    const iface = new Interface(POOL_V2_EVENT_ABI);
+    const preimage = [b32('aa'), [0, TOKEN_ADDRESS, 0n], 1_000n];
+    const ciphertext = [[b32('c1'), b32('c2'), b32('c3')], b32('dd')];
+    const log = iface.encodeEventLog('Shield', [2, 10, [preimage], [ciphertext], [5n]]);
+    const parsed = iface.parseLog(log)!;
+    const [decoded] = formatShieldEvent(parsed.args as unknown as RawShieldArgs, META);
+    expect(decoded!.tree).toBe(2);
+    expect(decoded!.position).toBe(10);
+    expect(decoded!.value).toBe(1_000n);
+    expect(decoded!.fee).toBe(5n);
+    expect(decoded!.encryptedBundle).toEqual(['c1'.repeat(32), 'c2'.repeat(32), 'c3'.repeat(32)]);
+  });
+
+  it('decodes a Shield event with multiple commitments, positions offset from startPosition', () => {
+    const iface = new Interface(POOL_V2_EVENT_ABI);
+    const mkPreimage = (fill: string, value: bigint) => [b32(fill), [0, TOKEN_ADDRESS, 0n], value];
+    const mkCt = (fill: string) => [[b32(fill), b32(fill), b32(fill)], b32(fill)];
+    const log = iface.encodeEventLog(
+      'Shield',
+      [1, 20, [mkPreimage('11', 100n), mkPreimage('22', 200n), mkPreimage('33', 300n)],
+        [mkCt('a1'), mkCt('a2'), mkCt('a3')], [1n, 2n, 3n]],
+    );
+    const parsed = iface.parseLog(log)!;
+    const decoded = formatShieldEvent(parsed.args as unknown as RawShieldArgs, META);
+    expect(decoded).toHaveLength(3);
+    expect(decoded.map((d) => d.position)).toEqual([20, 21, 22]);
+    expect(decoded.map((d) => d.value)).toEqual([100n, 200n, 300n]);
+    expect(decoded.map((d) => d.fee)).toEqual([1n, 2n, 3n]);
+  });
+
+  it('decodes an Unshield event', () => {
+    const iface = new Interface(POOL_V2_EVENT_ABI);
+    const log = iface.encodeEventLog('Unshield', ['0x1111111111111111111111111111111111111111', [0, TOKEN_ADDRESS, 0n], 900n, 100n]);
+    const parsed = iface.parseLog(log)!;
+    const decoded = formatUnshieldEvent(parsed.args as unknown as RawUnshieldArgs, META);
+    expect(decoded.to).toBe('0x1111111111111111111111111111111111111111');
+    expect(decoded.amount).toBe(900n);
+    expect(decoded.fee).toBe(100n);
+    expect(decoded.tokenData.tokenAddress).toBe(TOKEN_ADDRESS);
+  });
+
+  it('decodes a TransactOwned event (contract-owned spend, P2a) with no ciphertext', () => {
+    const iface = new Interface(POOL_V2_EVENT_ABI);
+    const log = iface.encodeEventLog('TransactOwned', [4, 50, [b32('f0'), b32('f1')]]);
+    const parsed = iface.parseLog(log)!;
+    const decoded = formatTransactOwnedEvent(parsed.args as unknown as RawTransactOwnedArgs, META);
+    expect(decoded).toHaveLength(2);
+    expect(decoded[0]).toEqual({ tree: 4, position: 50, blockNumber: META.blockNumber, txid: META.txid, hash: 'f0'.repeat(32) });
+    expect(decoded[1]!.position).toBe(51);
+    expect(decoded[1]!.hash).toBe('f1'.repeat(32));
+  });
+
+  it('decodes a PreimageRecorded event', () => {
+    const iface = new Interface(POOL_V2_EVENT_ABI);
+    const log = iface.encodeEventLog('PreimageRecorded', [b32('77')]);
+    const parsed = iface.parseLog(log)!;
+    const decoded = formatPreimageRecordedEvent(parsed.args as unknown as RawPreimageRecordedArgs, META);
+    expect(decoded).toEqual({ commitment: '77'.repeat(32), blockNumber: META.blockNumber, txid: META.txid });
+  });
+
+  it('decodePoolEvents dispatches TransactOwned and PreimageRecorded', () => {
+    const logs: ParsedPoolLog[] = [
+      { name: 'TransactOwned', args: { treeNumber: 1, startPosition: 0, hash: [b32('aa')] } as RawTransactOwnedArgs, blockNumber: 10, txid: META.txid },
+      { name: 'PreimageRecorded', args: { commitment: b32('bb') } as RawPreimageRecordedArgs, blockNumber: 11, txid: META.txid },
+    ];
+    const out = decodePoolEvents(logs);
+    expect(out.transactOwned).toEqual([{ tree: 1, position: 0, blockNumber: 10, txid: META.txid, hash: 'aa'.repeat(32) }]);
+    expect(out.preimagesRecorded).toEqual([{ commitment: 'bb'.repeat(32), blockNumber: 11, txid: META.txid }]);
   });
 });

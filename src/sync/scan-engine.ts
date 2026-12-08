@@ -16,7 +16,9 @@ import type {
   DecodedPoolEvents,
   DecodedShieldCommitment,
   DecodedTransactCommitment,
+  DecodedTransactOwnedCommitment,
   DecodedUnshield,
+  DecodedPreimageRecorded,
 } from './event-decoder';
 import { RootMismatchError, PositionGapError } from '../errors';
 
@@ -127,6 +129,12 @@ export interface ScanStateSnapshot {
    * before this field restore cleanly (treated as none). `[txid, feeString]` pairs.
    */
   readonly shieldRelayerFees?: ReadonlyArray<readonly [string, string]>;
+  /** Contract-owned commitments whose plaintext preimage became readable via `preimageOf` (P2a). */
+  readonly preimagesRecorded: ReadonlyArray<{
+    readonly commitment: string;
+    readonly blockNumber: number;
+    readonly txid: string;
+  }>;
 }
 
 // Compare two commitment roots regardless of 0x-prefix / leading-zero padding.
@@ -153,6 +161,7 @@ export class WalletScanState {
   private readonly txos: TXO[] = [];
   private readonly spent: SpentNullifier[] = [];
   private readonly unshields: DecodedUnshield[] = [];
+  private readonly preimagesRecorded: DecodedPreimageRecorded[] = [];
   private readonly sent: SentOutput[] = [];
   // Relayer fee paid in a gasless shield WE co-authored, per txid (issue #88 lever 2) — the value of the
   // fee note (a shield commitment to the relayer) that rides in the same Shield event as our own note.
@@ -167,10 +176,12 @@ export class WalletScanState {
     // Unify shield + transact commitments into a single position-ordered leaf stream for tree building.
     type Leaf =
       | { readonly kind: 'shield'; readonly c: DecodedShieldCommitment }
-      | { readonly kind: 'transact'; readonly c: DecodedTransactCommitment };
+      | { readonly kind: 'transact'; readonly c: DecodedTransactCommitment }
+      | { readonly kind: 'transactOwned'; readonly c: DecodedTransactOwnedCommitment };
     const leaves: Leaf[] = [
       ...events.shields.map((c): Leaf => ({ kind: 'shield', c })),
       ...events.transacts.map((c): Leaf => ({ kind: 'transact', c })),
+      ...events.transactOwned.map((c): Leaf => ({ kind: 'transactOwned', c })),
     ].sort((a, b) => a.c.tree - b.c.tree || a.c.position - b.c.position);
 
     // Per-txid shield GROSS totals (issue #88 lever 2). A gasless shield emits both the user's note AND
@@ -185,6 +196,14 @@ export class WalletScanState {
     for (const leaf of leaves) {
       const { tree, position, hash, blockNumber, txid } = leaf.c;
       this.insertLeaf(tree, position, hash);
+
+      if (leaf.kind === 'transactOwned') {
+        // Contract-owned output (P2a): no ciphertext to decrypt and no shield-fee/sent-output
+        // bookkeeping applies — only the leaf's tree position matters for scan state. Ownership (if
+        // any) is recognized out-of-band via `recognizeRagequitNote`/`preimageOf`, not the general
+        // wallet decryptors below.
+        continue;
+      }
 
       if (leaf.kind === 'shield') {
         // Accumulate the GROSS shield value per commitment (net committed value + its protocol shield
@@ -253,6 +272,7 @@ export class WalletScanState {
     // Unshields are public (not commitments) — recorded globally like nullifiers; history matches
     // them to the wallet's own spend txids. (Pruning to our txids is a possible future optimization.)
     this.unshields.push(...events.unshields);
+    this.preimagesRecorded.push(...events.preimagesRecorded);
 
     return { ownedTxos, nullifiers };
   }
@@ -299,6 +319,12 @@ export class WalletScanState {
   /** All public withdrawals seen — matched to the wallet's own spend txids for unshield/yield history. */
   unshieldEvents(): readonly DecodedUnshield[] {
     return this.unshields;
+  }
+
+  /** All contract-owned commitments whose plaintext preimage became readable (P2a) — for ragequit-style
+   * recognition flows that poll `preimageOf` rather than decrypt a ciphertext. */
+  preimagesRecordedEvents(): readonly DecodedPreimageRecorded[] {
+    return this.preimagesRecorded;
   }
 
   /** Notes the wallet authored (recovered sender-side) — the recipient/fee detail of its own sends. */
@@ -381,6 +407,7 @@ export class WalletScanState {
     copy.txos.push(...this.txos);
     copy.spent.push(...this.spent);
     copy.unshields.push(...this.unshields);
+    copy.preimagesRecorded.push(...this.preimagesRecorded);
     copy.sent.push(...this.sent);
     for (const [txid, fee] of this.shieldRelayerFeeByTxid) copy.shieldRelayerFeeByTxid.set(txid, fee);
     return copy;
@@ -417,6 +444,11 @@ export class WalletScanState {
         fee: u.fee.toString(),
         blockNumber: u.blockNumber,
         txid: u.txid,
+      })),
+      preimagesRecorded: this.preimagesRecorded.map((p) => ({
+        commitment: p.commitment,
+        blockNumber: p.blockNumber,
+        txid: p.txid,
       })),
       sent: this.sent.map((s) => ({
         txid: s.txid,
@@ -468,6 +500,9 @@ export class WalletScanState {
         blockNumber: u.blockNumber,
         txid: u.txid,
       });
+    }
+    for (const p of snapshot.preimagesRecorded) {
+      state.preimagesRecorded.push({ commitment: p.commitment, blockNumber: p.blockNumber, txid: p.txid });
     }
     for (const s of snapshot.sent) {
       state.sent.push({

@@ -750,7 +750,7 @@ describe('wallet.consolidate + planTransferAfter (issue #98)', () => {
         txid: `0x${'ee'.repeat(32)}`, origin: 'transact' as const, random: '00'.repeat(16), notePublicKey: '0',
       })),
     );
-    const state = WalletScanState.restore({ trees, txos, spent: [], unshields: [], sent: [] });
+    const state = WalletScanState.restore({ trees, txos, spent: [], unshields: [], sent: [], preimagesRecorded: [] });
     await saveScanState(resolveWalletStorage(store, (await deriveKeyset(seed(0x55))).viewingPrivateKey, true), state, 500);
     await store.close(); // the SDK opens it itself, as a fresh instance would
     const base = makeConfig();

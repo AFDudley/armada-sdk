@@ -54,6 +54,8 @@ export type {
   DecodedTransactCommitment,
   DecodedNullifier,
   DecodedUnshield,
+  DecodedTransactOwnedCommitment,
+  DecodedPreimageRecorded,
   DecodedPoolEvents,
 } from './event-decoder';
 
@@ -67,4 +69,6 @@ export type {
   WireUnshield,
   WireCommitmentCiphertext,
   WireTokenData,
+  WireTransactOwnedCommitment,
+  WirePreimageRecorded,
 } from './quick-sync-wire';

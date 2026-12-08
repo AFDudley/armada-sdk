@@ -196,7 +196,7 @@ export interface TransactDecoder {
 }
 
 // Native transact()/wrapper calldata decoder + in-band fee-note recovery (the TransactDecoder methods).
-export { decodeTransact, extractFeeOutput, TRANSACT_ABI, TRANSACTION_STRUCT } from './decode';
+export { decodeTransact, extractFeeOutput, TRANSACT_ABI, TRANSACT_OWNED_ABI, TRANSACTION_STRUCT } from './decode';
 
 // Wrapper calldata — embed a proved Transaction into the yield / cross-chain-unshield entry points, and encode/decode
 // the gasless shield calls (#410).
@@ -226,8 +226,12 @@ export {
 export type { ShieldData, CrossChainShieldIntent, CrossChainShieldIntentTypedData, GaslessCrossChainShieldInput } from './gasless-cross-chain-shield';
 
 // transact() calldata serializer (inverse of decodeTransact) — proof G2 swap + Transaction structs.
-export { buildTransactCalldata, transactionToTuple } from './serialize';
+export { buildTransactCalldata, buildTransactOwnedCalldata, transactionToTuple } from './serialize';
 export type { TransactionData, TransactionBoundParams, CommitmentPreimage } from './serialize';
+
+// The canonical IArmadaPool ABI (shield/transact/transactOwned/preimageOf/merkleRoot/treeNumber) + the
+// preimageOf view-call codec (N1a public preimage registry; ragequit-style contract-owned recognition).
+export { POOL_ABI, encodePreimageOfCalldata, decodePreimageOfResult } from './pool-abi';
 
 // Preflight — failed findings (from `wallet.preflight`) as typed errors, and the cross-chain-unshield test.
 export { assertPreflight, isCrossChainUnshield } from './preflight';

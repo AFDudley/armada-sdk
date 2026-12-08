@@ -15,6 +15,12 @@ export const POOL_V2_EVENT_ABI = [
   'event Transact(uint256 treeNumber, uint256 startPosition, bytes32[] hash, tuple(bytes32[4] ciphertext, bytes32 blindedSenderViewingKey, bytes32 blindedReceiverViewingKey, bytes annotationData, bytes memo)[] ciphertext)',
   'event Nullified(uint16 treeNumber, bytes32[] nullifier)',
   'event Unshield(address to, tuple(uint8 tokenType, address tokenAddress, uint256 tokenSubID) token, uint256 amount, uint256 fee)',
+  // Contract-owned transact (P2a, ITransactModule.sol) — a contract spends and re-mints its own notes with
+  // no EdDSA signature; outputs land in the SAME append-only tree/position stream as Shield/Transact, so a
+  // scan MUST insert these leaves too or every later position in the tree permanently desyncs.
+  'event TransactOwned(uint256 treeNumber, uint256 startPosition, bytes32[] hash)',
+  // Emitted when a contract-owned commitment's plaintext preimage is written to `preimageOf` (ITransactModule.sol).
+  'event PreimageRecorded(bytes32 commitment)',
 ] as const;
 
 /** Per-log context the raw event args don't carry. */
@@ -69,6 +75,14 @@ export interface RawUnshieldArgs {
   readonly amount: bigint | number;
   readonly fee: bigint | number;
 }
+export interface RawTransactOwnedArgs {
+  readonly treeNumber: bigint | number;
+  readonly startPosition: bigint | number;
+  readonly hash: readonly string[];
+}
+export interface RawPreimageRecordedArgs {
+  readonly commitment: string;
+}
 
 // --- decoded output shapes ---
 
@@ -97,6 +111,17 @@ export interface DecodedTransactCommitment {
   readonly ciphertext: CommitmentCiphertextV2;
 }
 
+/** A contract-owned transact commitment leaf — no ciphertext (P2a): the output's plaintext preimage is
+ * read separately from `preimageOf`, not decrypted. Still occupies a real `(tree, position)` slot in the
+ * SAME append-only tree as Shield/Transact, so a scan must insert it to keep position accounting in sync. */
+export interface DecodedTransactOwnedCommitment {
+  readonly tree: number;
+  readonly position: number;
+  readonly blockNumber: number;
+  readonly txid: string;
+  readonly hash: string; // leaf, no-0x
+}
+
 /** A spent-note marker, tree-scoped (feeds `computeBalances`). */
 export interface DecodedNullifier extends SpentNullifier {
   readonly blockNumber: number;
@@ -113,17 +138,32 @@ export interface DecodedUnshield {
   readonly txid: string;
 }
 
+/** A contract-owned commitment whose plaintext preimage became readable via `preimageOf` (P2a). */
+export interface DecodedPreimageRecorded {
+  readonly commitment: string; // no-0x
+  readonly blockNumber: number;
+  readonly txid: string;
+}
+
 export interface DecodedPoolEvents {
   readonly shields: DecodedShieldCommitment[];
   readonly transacts: DecodedTransactCommitment[];
   readonly nullifiers: DecodedNullifier[];
   readonly unshields: DecodedUnshield[];
+  readonly transactOwned: DecodedTransactOwnedCommitment[];
+  readonly preimagesRecorded: DecodedPreimageRecorded[];
 }
 
 /** A parsed log ready to format: the event name + its decoded args + per-log context. */
 export interface ParsedPoolLog extends LogMeta {
-  readonly name: 'Shield' | 'Transact' | 'Nullified' | 'Unshield' | string;
-  readonly args: RawShieldArgs | RawTransactArgs | RawNullifiedArgs | RawUnshieldArgs;
+  readonly name: 'Shield' | 'Transact' | 'Nullified' | 'Unshield' | 'TransactOwned' | 'PreimageRecorded' | string;
+  readonly args:
+    | RawShieldArgs
+    | RawTransactArgs
+    | RawNullifiedArgs
+    | RawUnshieldArgs
+    | RawTransactOwnedArgs
+    | RawPreimageRecordedArgs;
 }
 
 // Browser-safe helpers (core does not re-export ByteUtils; keep this bundlable).
@@ -200,6 +240,19 @@ export function formatTransactEvent(args: RawTransactArgs, meta: LogMeta): Decod
   }));
 }
 
+/** Format a TransactOwned event into its per-commitment leaves — no ciphertext (P2a contract-owned). */
+export function formatTransactOwnedEvent(args: RawTransactOwnedArgs, meta: LogMeta): DecodedTransactOwnedCommitment[] {
+  const tree = Number(args.treeNumber);
+  const start = Number(args.startPosition);
+  return args.hash.map((h, i): DecodedTransactOwnedCommitment => ({
+    tree,
+    position: start + i,
+    blockNumber: meta.blockNumber,
+    txid: meta.txid,
+    hash: strip0x(h),
+  }));
+}
+
 /** Format a Nullified event into tree-scoped spent markers. */
 export function formatNullifiedEvent(args: RawNullifiedArgs, meta: LogMeta): DecodedNullifier[] {
   const tree = Number(args.treeNumber);
@@ -227,9 +280,20 @@ export function formatUnshieldEvent(args: RawUnshieldArgs, meta: LogMeta): Decod
   };
 }
 
+/** Format a PreimageRecorded event — one contract-owned commitment's plaintext preimage became readable. */
+export function formatPreimageRecordedEvent(args: RawPreimageRecordedArgs, meta: LogMeta): DecodedPreimageRecorded {
+  return {
+    commitment: strip0x(args.commitment),
+    blockNumber: meta.blockNumber,
+    txid: meta.txid,
+  };
+}
+
 /** Dispatch a batch of parsed logs into the aggregated decoded-event set. Unknown names are ignored. */
 export function decodePoolEvents(logs: readonly ParsedPoolLog[]): DecodedPoolEvents {
-  const out: DecodedPoolEvents = { shields: [], transacts: [], nullifiers: [], unshields: [] };
+  const out: DecodedPoolEvents = {
+    shields: [], transacts: [], nullifiers: [], unshields: [], transactOwned: [], preimagesRecorded: [],
+  };
   for (const log of logs) {
     const meta: LogMeta = { blockNumber: log.blockNumber, txid: log.txid };
     switch (log.name) {
@@ -244,6 +308,12 @@ export function decodePoolEvents(logs: readonly ParsedPoolLog[]): DecodedPoolEve
         break;
       case 'Unshield':
         out.unshields.push(formatUnshieldEvent(log.args as RawUnshieldArgs, meta));
+        break;
+      case 'TransactOwned':
+        out.transactOwned.push(...formatTransactOwnedEvent(log.args as RawTransactOwnedArgs, meta));
+        break;
+      case 'PreimageRecorded':
+        out.preimagesRecorded.push(formatPreimageRecordedEvent(log.args as RawPreimageRecordedArgs, meta));
         break;
       default:
         break; // not a pool commitment/nullifier/unshield event

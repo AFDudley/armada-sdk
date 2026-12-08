@@ -2,6 +2,8 @@
 // ABOUTME: commitments, fee-first output ciphertexts, and the EdDSA spend-auth signature over the digest.
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
   initPoseidonPromise, poseidon, verifyEDDSA, TransactNote,
   getTokenDataERC20, getTokenDataHash, OutputType,
@@ -9,8 +11,8 @@ import {
 import { deriveKeyset, type Keyset } from '../wallet/derive';
 import { LocalSigner } from '../wallet/local-signer';
 import { UTXOMerkletree } from '../sync/merkletree';
-import { createTransferNote, tryDecryptCommitment, tryDecryptSentCommitment } from '../sync/index';
-import { buildWitness, computeSpendIntentDigest, type WitnessInput, type WitnessSenderContext } from './witness';
+import { createTransferNote, tryDecryptCommitment, tryDecryptSentCommitment, type CommitmentCiphertextV2 } from '../sync/index';
+import { buildWitness, computeSpendIntentDigest, hashSpendBoundParams, type WitnessInput, type WitnessSenderContext } from './witness';
 import type { SpendSigner, SpendSignRequest, EddsaSignature } from '../wallet/index';
 import type { PlanSummary, CctpBinding } from './index';
 
@@ -244,4 +246,57 @@ describe('buildWitness (§4.6)', () => {
     expect(built.publicInputs.boundParamsHash).toBeLessThan(SNARK_PRIME);
     expect(built.publicInputs.boundParamsHash).toBeGreaterThan(0n);
   });
+});
+
+/**
+ * `hashSpendBoundParams`/`hashBoundParamsCore` (ars-04d task 4) against the REAL captured Railgun
+ * on-chain vector (`test/vectors/boundparams-hash-vectors.json`, an independent oracle this repo does
+ * not generate — see `differential.test.ts`'s `hashBoundParamsV2` cross-check of the same fixture).
+ * `BoundParamsCore` is the identical 7-field shape in both the legacy stock hasher and this repo's
+ * Charter 9-field `BoundParams` (only `minGasPrice`'s width widened, uint48→uint72 — immaterial for a
+ * value of 0), so a 9-field `DecodedBoundParams` carrying the SAME core fields PLUS a non-zero
+ * `ownerField` and a non-empty `publicOutputs` (the P2a additions) must hash to the SAME recorded value:
+ * proof those two fields are excluded from the hash exactly as `PoolContract.lean`'s `boundParamsHash`
+ * requires, not just when they happen to be zero/empty.
+ */
+describe('hashSpendBoundParams — 9-field Charter BoundParams vs the real captured vector (ars-04d)', () => {
+  const fixturePath = fileURLToPath(new URL('../../test/vectors/boundparams-hash-vectors.json', import.meta.url));
+  const fixture = JSON.parse(readFileSync(fixturePath, 'utf8')) as {
+    vectors: Array<{
+      boundParams: {
+        treeNumber: number; minGasPrice: string; unshield: number; chainID: string;
+        adaptContract: string; adaptParams: string;
+        commitmentCiphertext: Array<{
+          ciphertext: string[]; blindedSenderViewingKey: string; blindedReceiverViewingKey: string;
+          annotationData: string; memo: string;
+        }>;
+      };
+      boundParamsHash: string;
+    }>;
+  };
+
+  for (const [i, v] of fixture.vectors.entries()) {
+    it(`vector ${i}: real-vector hash is unchanged by a nonzero ownerField + nonempty publicOutputs`, () => {
+      const ciphertexts: CommitmentCiphertextV2[] = v.boundParams.commitmentCiphertext.map((c) => ({
+        ciphertext: c.ciphertext,
+        blindedSenderViewingKey: Uint8Array.from(Buffer.from(c.blindedSenderViewingKey.slice(2), 'hex')),
+        blindedReceiverViewingKey: Uint8Array.from(Buffer.from(c.blindedReceiverViewingKey.slice(2), 'hex')),
+        memo: c.memo,
+        annotationData: c.annotationData,
+      }));
+      const boundParams = {
+        treeNumber: v.boundParams.treeNumber,
+        minGasPrice: BigInt(v.boundParams.minGasPrice),
+        unshield: v.boundParams.unshield,
+        chainID: BigInt(v.boundParams.chainID),
+        adaptContract: v.boundParams.adaptContract as `0x${string}`,
+        adaptParams: v.boundParams.adaptParams as `0x${string}`,
+        // P2a additions — absent from the vector (pre-dates P2a) and from `BoundParamsCore`'s hash input;
+        // present here with REAL nonzero/nonempty values to prove they don't perturb the recorded hash.
+        ownerField: `0x${'2a'.repeat(32)}` as `0x${string}`,
+        publicOutputs: [{ npk: 1n, tokenType: 0, tokenAddress: '0x0000000000000000000000000000000000000001' as `0x${string}`, tokenSubID: 0n, value: 1n }],
+      };
+      expect(hashSpendBoundParams(boundParams, ciphertexts)).toBe(BigInt(v.boundParamsHash));
+    });
+  }
 });

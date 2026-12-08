@@ -6,7 +6,7 @@ import { Interface, ZeroAddress } from 'ethers';
 import { initPoseidonPromise, getTokenDataERC20, TransactNote, type TokenData } from '../core/index';
 import { deriveKeyset, type Keyset } from '../wallet/derive';
 import { createTransferNote, encryptNoteToReceiver, tryDecryptCommitment, type CommitmentCiphertextV2 } from '../sync/index';
-import { decodeTransact, extractFeeOutput, TRANSACT_ABI } from './decode';
+import { decodeTransact, extractFeeOutput, TRANSACT_ABI, TRANSACT_OWNED_ABI } from './decode';
 
 const USDC = '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48';
 const b32 = (n: bigint): string => '0x' + n.toString(16).padStart(64, '0');
@@ -161,6 +161,27 @@ describe('decodeTransact (§4.6)', () => {
     expect(decoded).toHaveLength(2);
     expect(decoded[0]!.commitments).toEqual([a.note.hash]);
     expect(decoded[1]!.commitments).toEqual([b.note.hash]);
+  });
+
+  it('decodes a transactOwned() calldata (P2a contract-owned spend) identically to transact()', async () => {
+    const ownedIface = new Interface(TRANSACT_OWNED_ABI as unknown as string[]);
+    const { note, ct } = await makeCommitment(500_000n);
+    const transaction = [
+      ZERO_PROOF, b32(777n), [b32(11n)], [b32(note.hash)],
+      [3, 0n, 0, 31337, ZeroAddress, b32(0n), [ctTuple(ct)], b32(42n), []],
+      ZERO_PREIMAGE,
+    ];
+    const calldata = ownedIface.encodeFunctionData('transactOwned', [[transaction]]);
+
+    const decoded = decodeTransact(calldata);
+    expect(decoded).toHaveLength(1);
+    expect(decoded[0]!.merkleRoot).toBe(777n);
+    expect(decoded[0]!.commitments).toEqual([note.hash]);
+    expect(decoded[0]!.boundParams.ownerField).toBe(b32(42n));
+  });
+
+  it('rejects a selector that is neither transact() nor transactOwned() nor a known wrapper', () => {
+    expect(() => decodeTransact('0xdeadbeef')).toThrow(/unrecognized selector/);
   });
 
   it('extractFeeOutput recovers the fee note addressed to the broadcaster', async () => {

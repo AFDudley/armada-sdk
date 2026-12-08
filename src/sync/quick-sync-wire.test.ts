@@ -72,6 +72,12 @@ const EVENTS: DecodedPoolEvents = {
       txid: `0x${h('ef')}`,
     },
   ],
+  transactOwned: [
+    { tree: 0, position: 8, blockNumber: 104, txid: `0x${h('fa')}`, hash: h('fb') },
+  ],
+  preimagesRecorded: [
+    { commitment: h('fb'), blockNumber: 104, txid: `0x${h('fa')}` },
+  ],
 };
 
 describe('quick-sync wire contract', () => {

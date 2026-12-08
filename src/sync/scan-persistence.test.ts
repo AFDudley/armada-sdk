@@ -28,7 +28,9 @@ const dummyCt = (): CommitmentCiphertextV2 => ({
 const mkTransact = (tree: number, position: number, hash: string): DecodedTransactCommitment => ({
   tree, position, blockNumber: 100, txid: TXID, hash, ciphertext: dummyCt(),
 });
-const noEvents = (): DecodedPoolEvents => ({ shields: [], transacts: [], nullifiers: [], unshields: [] });
+const noEvents = (): DecodedPoolEvents => ({
+  shields: [], transacts: [], nullifiers: [], unshields: [], transactOwned: [], preimagesRecorded: [],
+});
 
 async function buildState(): Promise<WalletScanState> {
   const state = new WalletScanState();

@@ -1,5 +1,5 @@
-// ABOUTME: Native transact() calldata decoder (SPEC §4.6) — the verifier/relayer decode path that
-// ABOUTME: replaces synthetic-calldata normalization. ABI-decodes transact(Transaction[]) into DecodedTransact[].
+// ABOUTME: Native transact()/transactOwned() calldata decoder (SPEC §4.6) — the verifier/relayer decode path
+// ABOUTME: that replaces synthetic-calldata normalization. ABI-decodes into DecodedTransact[].
 
 import { Interface } from 'ethers';
 import { tryDecryptCommitment, type ReceiverNoteKeys } from '../sync/index';
@@ -30,6 +30,9 @@ export const TRANSACTION_STRUCT =
 /** ABI of the pool `transact(Transaction[])` entry point. */
 export const TRANSACT_ABI = [`function transact(${TRANSACTION_STRUCT}[] _transactions)`] as const;
 
+/** ABI of the pool `transactOwned(Transaction[])` entry point (P2a contract-owned spends, ITransactModule.sol). */
+export const TRANSACT_OWNED_ABI = [`function transactOwned(${TRANSACTION_STRUCT}[] _transactions)`] as const;
+
 /**
  * The wrapper entry points that embed a single `Transaction` at arg 0 (SPEC §4.6). Decoding these
  * natively replaces the relayer's synthetic-`transact()` re-encoding hack. `redeemAndShield` embeds a
@@ -46,6 +49,7 @@ const WRAPPER_ABI = [
 const UNSHIELD_NONE = 0;
 
 const iface = new Interface(TRANSACT_ABI as unknown as string[]);
+const ownedIface = new Interface(TRANSACT_OWNED_ABI as unknown as string[]);
 const wrapperIface = new Interface(WRAPPER_ABI as unknown as string[]);
 // Selector → wrapper function name (each embeds the Transaction at arg 0). Verified: 0x2bcba06a /
 // 0xf2987ad1 / 0x7e220759 (ethers id(sig).slice(0,10)).
@@ -54,6 +58,7 @@ for (const fn of ['atomicCrossChainUnshield', 'lendAndShield', 'redeemAndShield'
   WRAPPER_FN_BY_SELECTOR[wrapperIface.getFunction(fn)!.selector] = fn;
 }
 const TRANSACT_SELECTOR = iface.getFunction('transact')!.selector;
+const TRANSACT_OWNED_SELECTOR = ownedIface.getFunction('transactOwned')!.selector;
 
 // The shape ethers decodes a Transaction tuple into (named Result access): uints → bigint, bytes/address → hex.
 interface RawCiphertext {
@@ -142,17 +147,21 @@ function decodeOne(tx: RawTx): DecodedTransact {
 
 /**
  * Decode relay calldata into one `DecodedTransact` per embedded transaction — natively understanding
- * both a bare `transact(Transaction[])` (N transactions) AND the wrapper entry points
- * `atomicCrossChainUnshield` / `lendAndShield` / `redeemAndShield` (one embedded Transaction each, at
- * arg 0). This replaces the relayer's synthetic-`transact()` re-encoding: a verifier feeds raw calldata
- * regardless of the outer selector and gets the same structured nullifiers/commitments/boundParams/output
- * ciphertexts, since the broadcaster fee note lives in `boundParams.commitmentCiphertext[]` either way.
- * Throws on an unrecognized selector.
+ * a bare `transact(Transaction[])` OR `transactOwned(Transaction[])` (N transactions each) AND the
+ * wrapper entry points `atomicCrossChainUnshield` / `lendAndShield` / `redeemAndShield` (one embedded
+ * Transaction each, at arg 0). This replaces the relayer's synthetic-`transact()` re-encoding: a
+ * verifier feeds raw calldata regardless of the outer selector and gets the same structured
+ * nullifiers/commitments/boundParams/output ciphertexts, since the broadcaster fee note lives in
+ * `boundParams.commitmentCiphertext[]` either way. Throws on an unrecognized selector.
  */
 export function decodeTransact(calldata: string): DecodedTransact[] {
   const selector = calldata.slice(0, 10);
   if (selector === TRANSACT_SELECTOR) {
     const [transactions] = iface.decodeFunctionData('transact', calldata) as unknown as [RawTx[]];
+    return transactions.map(decodeOne);
+  }
+  if (selector === TRANSACT_OWNED_SELECTOR) {
+    const [transactions] = ownedIface.decodeFunctionData('transactOwned', calldata) as unknown as [RawTx[]];
     return transactions.map(decodeOne);
   }
   const fn = WRAPPER_FN_BY_SELECTOR[selector];

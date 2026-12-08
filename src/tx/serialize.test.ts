@@ -6,8 +6,8 @@ import { Interface } from 'ethers';
 import { initPoseidonPromise, getTokenDataERC20, TransactNote, type TokenData } from '../core/index';
 import { deriveKeyset, type Keyset } from '../wallet/derive';
 import { createTransferNote, encryptNoteToReceiver, tryDecryptCommitment, type CommitmentCiphertextV2 } from '../sync/index';
-import { buildTransactCalldata, type TransactionData, type TransactionBoundParams } from './serialize';
-import { decodeTransact, TRANSACT_ABI } from './decode';
+import { buildTransactCalldata, buildTransactOwnedCalldata, type TransactionData, type TransactionBoundParams } from './serialize';
+import { decodeTransact, TRANSACT_ABI, TRANSACT_OWNED_ABI } from './decode';
 import type { Groth16Proof } from '../prover/index';
 
 const POOL = '0x00000000000000000000000000000000000000aa' as const;
@@ -117,6 +117,21 @@ describe('buildTransactCalldata (§4.6)', () => {
     expect(decoded!.unshieldPreimage).toBeDefined();
     expect(decoded!.unshieldPreimage!.value).toBe(250_000n);
     expect(decoded!.unshieldPreimage!.tokenAddress.toLowerCase()).toBe(USDC);
+  });
+
+  it('serializes transactOwned() calldata (P2a contract-owned spend), decodeTransact recognizes the selector', async () => {
+    const { note, ct } = await makeCt(1n);
+    const tx: TransactionData = {
+      proof: PROOF, merkleRoot: 1n, nullifiers: [9n], commitments: [note.hash],
+      boundParams: { ...bp([ct]), ownerField: `0x${'2a'.repeat(32)}`, publicOutputs: [] },
+    };
+    const { data } = buildTransactOwnedCalldata([tx], POOL);
+    const ownedIface = new Interface(TRANSACT_OWNED_ABI as unknown as string[]);
+    expect(data.slice(0, 10)).toBe(ownedIface.getFunction('transactOwned')!.selector);
+
+    const [decoded] = decodeTransact(data);
+    expect(decoded!.commitments).toEqual([note.hash]);
+    expect(decoded!.boundParams.ownerField).toBe(`0x${'2a'.repeat(32)}`);
   });
 
   it('serializes ownerField and publicOutputs (9-field Charter BoundParams, ars-04d)', async () => {

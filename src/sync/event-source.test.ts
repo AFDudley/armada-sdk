@@ -51,6 +51,8 @@ const EVENTS: DecodedPoolEvents = {
       txid: `0x${h('ef')}`,
     },
   ],
+  transactOwned: [],
+  preimagesRecorded: [],
 };
 
 function jsonResponse(body: unknown, ok = true, status = 200): Response {
