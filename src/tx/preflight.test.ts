@@ -17,6 +17,7 @@ const plan = (): Plan => ({
   boundParams: {
     treeNumber: 0, minGasPrice: 0n, unshield: 0, chainID: 31337n,
     adaptContract: '0x0000000000000000000000000000000000000000', adaptParams: `0x${'00'.repeat(32)}`,
+    ownerField: `0x${'00'.repeat(32)}`, publicOutputs: [],
   },
   selectedInputs: [
     { tree: 0, position: 0, tokenHash: 'ee', value: 3n, blockNumber: 1, txid: '0x', origin: 'transact', random: '00'.repeat(16), notePublicKey: 0n },

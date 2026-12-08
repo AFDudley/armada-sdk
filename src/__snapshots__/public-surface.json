@@ -203,6 +203,7 @@
       "Ciphertext",
       "CircuitShape",
       "CommitmentCiphertextV2",
+      "CommitmentPreimage",
       "ConsolidateRequest",
       "CrossChainShieldIntent",
       "CrossChainShieldIntentTypedData",

@@ -28,6 +28,8 @@ const bp = (cts: CommitmentCiphertextV2[]): TransactionBoundParams => ({
   adaptContract: '0x0000000000000000000000000000000000000000',
   adaptParams: `0x${'00'.repeat(32)}`,
   commitmentCiphertext: cts,
+  ownerField: `0x${'00'.repeat(32)}`,
+  publicOutputs: [],
 });
 
 describe('buildTransactCalldata (§4.6)', () => {
@@ -115,6 +117,26 @@ describe('buildTransactCalldata (§4.6)', () => {
     expect(decoded!.unshieldPreimage).toBeDefined();
     expect(decoded!.unshieldPreimage!.value).toBe(250_000n);
     expect(decoded!.unshieldPreimage!.tokenAddress.toLowerCase()).toBe(USDC);
+  });
+
+  it('serializes ownerField and publicOutputs (9-field Charter BoundParams, ars-04d)', async () => {
+    const { note, ct } = await makeCt(1n);
+    const tx: TransactionData = {
+      proof: PROOF, merkleRoot: 1n, nullifiers: [9n], commitments: [note.hash],
+      boundParams: {
+        ...bp([ct]),
+        ownerField: `0x${'2a'.repeat(32)}`,
+        publicOutputs: [{ npk: 99n, tokenType: 0, tokenAddress: USDC, tokenSubID: 0n, value: 777n }],
+      },
+    };
+    const { data } = buildTransactCalldata([tx], POOL);
+    const [decoded] = decodeTransact(data);
+    expect(decoded!.boundParams.ownerField).toBe(`0x${'2a'.repeat(32)}`);
+    expect(decoded!.boundParams.publicOutputs).toHaveLength(1);
+    const po = decoded!.boundParams.publicOutputs[0]!;
+    expect(po.npk).toBe(99n);
+    expect(po.tokenAddress.toLowerCase()).toBe(USDC);
+    expect(po.value).toBe(777n);
   });
 
   it('serializes a multi-transaction bundle', async () => {

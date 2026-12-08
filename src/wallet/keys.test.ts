@@ -52,6 +52,8 @@ const req = (message: bigint): SpendSignRequest => ({
       chainID: 0n,
       adaptContract: '0x0000000000000000000000000000000000000000',
       adaptParams: `0x${'00'.repeat(32)}`,
+      ownerField: `0x${'00'.repeat(32)}`,
+      publicOutputs: [],
     },
     summary: {
       tokenAddress: '0x0000000000000000000000000000000000000000',

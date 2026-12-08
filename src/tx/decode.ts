@@ -20,7 +20,9 @@ export const TRANSACTION_STRUCT =
   'bytes32[] nullifiers,' +
   'bytes32[] commitments,' +
   '(uint16 treeNumber,uint72 minGasPrice,uint8 unshield,uint64 chainID,address adaptContract,bytes32 adaptParams,' +
-  '(bytes32[4] ciphertext,bytes32 blindedSenderViewingKey,bytes32 blindedReceiverViewingKey,bytes annotationData,bytes memo)[] commitmentCiphertext' +
+  '(bytes32[4] ciphertext,bytes32 blindedSenderViewingKey,bytes32 blindedReceiverViewingKey,bytes annotationData,bytes memo)[] commitmentCiphertext,' +
+  'bytes32 ownerField,' +
+  '(bytes32 npk,(uint8 tokenType,address tokenAddress,uint256 tokenSubID) token,uint120 value)[] publicOutputs' +
   ') boundParams,' +
   '(bytes32 npk,(uint8 tokenType,address tokenAddress,uint256 tokenSubID) token,uint120 value) unshieldPreimage' +
   ')';
@@ -61,6 +63,11 @@ interface RawCiphertext {
   annotationData: string;
   memo: string;
 }
+interface RawPreimage {
+  npk: string;
+  token: { tokenType: bigint; tokenAddress: string; tokenSubID: bigint };
+  value: bigint;
+}
 interface RawTx {
   merkleRoot: string;
   nullifiers: readonly string[];
@@ -73,6 +80,8 @@ interface RawTx {
     adaptContract: string;
     adaptParams: string;
     commitmentCiphertext: readonly RawCiphertext[];
+    ownerField: string;
+    publicOutputs: readonly RawPreimage[];
   };
   unshieldPreimage: { npk: string; token: { tokenAddress: string }; value: bigint };
 }
@@ -88,6 +97,14 @@ function decodeOne(tx: RawTx): DecodedTransact {
     chainID: BigInt(bp.chainID),
     adaptContract: bp.adaptContract as `0x${string}`,
     adaptParams: bp.adaptParams as `0x${string}`,
+    ownerField: bp.ownerField as `0x${string}`,
+    publicOutputs: bp.publicOutputs.map((p) => ({
+      npk: BigInt(p.npk),
+      tokenType: Number(p.token.tokenType),
+      tokenAddress: p.token.tokenAddress as `0x${string}`,
+      tokenSubID: BigInt(p.token.tokenSubID),
+      value: BigInt(p.value),
+    })),
     // decodedAdaptParams intentionally omitted here — adaptParams binding decode is a separate step.
   };
 

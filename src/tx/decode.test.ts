@@ -58,7 +58,7 @@ describe('decodeTransact (§4.6)', () => {
   const buildCalldata = (commitments: bigint[], cts: CommitmentCiphertextV2[]): string => {
     const transaction = [
       ZERO_PROOF, b32(1n), [b32(9n)], commitments.map(b32),
-      [0, 0n, 0, 31337, ZeroAddress, b32(0n), cts.map(ctTuple)],
+      [0, 0n, 0, 31337, ZeroAddress, b32(0n), cts.map(ctTuple), b32(0n), []],
       ZERO_PREIMAGE,
     ];
     return iface.encodeFunctionData('transact', [[transaction]]);
@@ -76,7 +76,11 @@ describe('decodeTransact (§4.6)', () => {
       b32(777n), // merkleRoot
       [b32(11n), b32(12n)], // nullifiers
       [b32(note.hash)], // commitments
-      [3, 1_000_000n, 0 /* UnshieldType.NONE */, 31337, ZeroAddress, b32(0n), [ctTuple(ct)]],
+      [
+        3, 1_000_000n, 0 /* UnshieldType.NONE */, 31337, ZeroAddress, b32(0n), [ctTuple(ct)],
+        b32(42n), // ownerField (P2a) — non-zero so the round-trip is observable, not a default-zero coincidence
+        [[b32(99n), [0, USDC, 0n], 777n]], // publicOutputs (P2a) — one contract-owned preimage
+      ],
       ZERO_PREIMAGE,
     ];
     const calldata = iface.encodeFunctionData('transact', [[transaction]]);
@@ -91,6 +95,15 @@ describe('decodeTransact (§4.6)', () => {
     expect(d.boundParams.minGasPrice).toBe(1_000_000n);
     expect(d.boundParams.chainID).toBe(31337n);
     expect(d.boundParams.unshield).toBe(0);
+    // 9-field Charter BoundParams (ars-04d): a transaction carrying publicOutputs also carries ownerField.
+    expect(d.boundParams.ownerField).toBe(b32(42n));
+    expect(d.boundParams.publicOutputs).toHaveLength(1);
+    const po = d.boundParams.publicOutputs[0]!;
+    expect(po.npk).toBe(99n);
+    expect(po.tokenType).toBe(0);
+    expect(po.tokenAddress.toLowerCase()).toBe(USDC);
+    expect(po.tokenSubID).toBe(0n);
+    expect(po.value).toBe(777n);
     expect(d.commitmentCiphertexts).toHaveLength(1);
     expect(d.unshieldPreimage).toBeUndefined();
   });
@@ -100,7 +113,7 @@ describe('decodeTransact (§4.6)', () => {
     const { note, ct } = await makeCommitment(value);
     const transaction = [
       ZERO_PROOF, b32(1n), [b32(9n)], [b32(note.hash)],
-      [0, 0n, 0, 31337, ZeroAddress, b32(0n), [ctTuple(ct)]],
+      [0, 0n, 0, 31337, ZeroAddress, b32(0n), [ctTuple(ct)], b32(0n), []],
       ZERO_PREIMAGE,
     ];
     const calldata = iface.encodeFunctionData('transact', [[transaction]]);
@@ -122,7 +135,7 @@ describe('decodeTransact (§4.6)', () => {
     const preimage = [b32(123n), [0, USDC, 0n], 250_000n];
     const transaction = [
       ZERO_PROOF, b32(1n), [b32(9n)], [b32(note.hash)],
-      [0, 0n, 1 /* UnshieldType.NORMAL */, 31337, ZeroAddress, b32(0n), [ctTuple(ct)]],
+      [0, 0n, 1 /* UnshieldType.NORMAL */, 31337, ZeroAddress, b32(0n), [ctTuple(ct)], b32(0n), []],
       preimage,
     ];
     const calldata = iface.encodeFunctionData('transact', [[transaction]]);
@@ -139,7 +152,7 @@ describe('decodeTransact (§4.6)', () => {
     const b = await makeCommitment(20n);
     const mk = (hash: bigint, ct: CommitmentCiphertextV2) => [
       ZERO_PROOF, b32(1n), [b32(9n)], [b32(hash)],
-      [0, 0n, 0, 31337, ZeroAddress, b32(0n), [ctTuple(ct)]],
+      [0, 0n, 0, 31337, ZeroAddress, b32(0n), [ctTuple(ct)], b32(0n), []],
       ZERO_PREIMAGE,
     ];
     const calldata = iface.encodeFunctionData('transact', [[mk(a.note.hash, a.ct), mk(b.note.hash, b.ct)]]);

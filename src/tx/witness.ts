@@ -1,11 +1,11 @@
 // ABOUTME: buildWitness (SPEC §4.6) — assembles the Railgun transfer circuit inputs from full input
 // ABOUTME: notes + merkle proofs + output notes + the SpendSigner EdDSA signature. Matches stock transaction.ts.
 
+import { AbiCoder, keccak256 } from 'ethers';
 import {
   poseidon,
   TransactNote,
   UnshieldNoteERC20,
-  hashBoundParamsV2,
   getTokenDataERC20,
   getTokenDataHash,
   decodeAddress,
@@ -17,7 +17,7 @@ import { AbortedError, SignerContractViolationError } from '../errors';
 import type { SpendSigner, SpendSignRequest, EddsaSignature } from '../wallet/index';
 import type { PlanSummary, DecodedBoundParams, CctpBinding } from './index';
 import type { CircuitShape } from '../prover/index';
-import type { TransactionBoundParams } from './serialize';
+import type { TransactionBoundParams, CommitmentPreimage } from './serialize';
 
 /**
  * The fully-bound spend intent handed to the `SpendSigner` (SPEC §4.2.1). It carries EVERYTHING needed
@@ -35,17 +35,58 @@ export interface SpendIntentContext {
   readonly summary: PlanSummary;
 }
 
+// `BoundParamsCore` — the SNARK-public-input-bound SUBSET of the Charter 9-field `BoundParams`
+// (`ownerField`/`publicOutputs` are the P2a contract-owned-spend additions, NOT hashed — see
+// `PoolContract.lean`'s `boundParamsHash`, which builds `BoundParamsCore` from exactly these seven
+// fields before `keccak`ing it). `minGasPrice` is `uint72` here — Armada widened it from stock
+// Railgun's `uint48` (`IArmadaPool.sol`), so this can't reuse the vendored `hashBoundParamsV2` (that
+// one is byte-correct for the ORIGINAL Railgun pool, not this fork).
+const BOUND_PARAMS_CORE_ABI_TYPE =
+  'tuple(uint16 treeNumber, uint72 minGasPrice, uint8 unshield, uint64 chainID, address adaptContract, bytes32 adaptParams, ' +
+  'tuple(bytes32[4] ciphertext, bytes32 blindedSenderViewingKey, bytes32 blindedReceiverViewingKey, bytes annotationData, bytes memo)[] commitmentCiphertext)';
+
+// BN254/SNARK scalar field — matches `PoolContract.lean`'s `SNARK_SCALAR_FIELD` and the vendored
+// `SNARK_PRIME` (`vendor/railgun-engine/src/utils/constants.ts`).
+const SNARK_SCALAR_FIELD = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+
+const abiCoder = AbiCoder.defaultAbiCoder();
+
+interface BoundParamsCoreHashInput {
+  readonly treeNumber: number;
+  readonly minGasPrice: bigint;
+  readonly unshield: number;
+  readonly chainID: bigint;
+  readonly adaptContract: string;
+  readonly adaptParams: string;
+  readonly commitmentCiphertext: readonly {
+    readonly ciphertext: readonly string[];
+    readonly blindedSenderViewingKey: string;
+    readonly blindedReceiverViewingKey: string;
+    readonly annotationData: string;
+    readonly memo: string;
+  }[];
+}
+
+// `keccak256(abi.encode(BoundParamsCore)) % SNARK_SCALAR_FIELD` — byte-for-byte what `PoolContract.lean`'s
+// `boundParamsHash` computes on-chain over the pool's own `BoundParamsCore` struct.
+function hashBoundParamsCore(core: BoundParamsCoreHashInput): bigint {
+  const encoded = abiCoder.encode([BOUND_PARAMS_CORE_ABI_TYPE], [core]);
+  return BigInt(keccak256(encoded)) % SNARK_SCALAR_FIELD;
+}
+
 /**
- * Hash the bound params exactly as the circuit/contract does (`hashBoundParamsV2`). Only the six
- * proof-bound fields + the output ciphertexts enter the hash — `decodedAdaptParams` is inspection-only
- * (the proof commits the one-way `adaptParams` keccak, not the decoded tuple). Shared by witness
- * assembly and `computeSpendIntentDigest` so both derive byte-identical hashes.
+ * Hash the bound params exactly as the circuit/contract does (`hashBoundParamsCore`). Only the six
+ * proof-bound fields + the output ciphertexts enter the hash — `decodedAdaptParams`, `ownerField` and
+ * `publicOutputs` are inspection-only / not proof-bound (the proof commits the one-way `adaptParams`
+ * keccak, not the decoded tuple; `ownerField`/`publicOutputs` are the P2a contract-owned-spend
+ * additions outside `BoundParamsCore`). Shared by witness assembly and `computeSpendIntentDigest` so
+ * both derive byte-identical hashes.
  */
 export function hashSpendBoundParams(
   boundParams: Pick<DecodedBoundParams, 'treeNumber' | 'minGasPrice' | 'unshield' | 'chainID' | 'adaptContract' | 'adaptParams'>,
   ciphertexts: readonly CommitmentCiphertextV2[],
 ): bigint {
-  const boundParamsForHash = {
+  return hashBoundParamsCore({
     treeNumber: boundParams.treeNumber,
     minGasPrice: boundParams.minGasPrice,
     unshield: boundParams.unshield,
@@ -59,8 +100,7 @@ export function hashSpendBoundParams(
       annotationData: hx(ct.annotationData),
       memo: hx(ct.memo),
     })),
-  };
-  return hashBoundParamsV2(boundParamsForHash as unknown as Parameters<typeof hashBoundParamsV2>[0]);
+  });
 }
 
 /**
@@ -136,6 +176,9 @@ export interface BuildWitnessParams {
   readonly unshieldOutput?: { readonly recipient: `0x${string}`; readonly value: bigint };
   readonly adaptContract?: `0x${string}`;
   readonly adaptParams?: `0x${string}`;
+  /** P2a contract-owned-spend fields — zero/empty for an ordinary (non-owned) transact. */
+  readonly ownerField?: `0x${string}`;
+  readonly publicOutputs?: readonly CommitmentPreimage[];
   /** Decoded cross-chain binding (inspection-only) surfaced to the signer as `boundParams.decodedAdaptParams`. */
   readonly decodedAdaptParams?: CctpBinding;
 }
@@ -278,6 +321,8 @@ export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>)
   const unshield = params.unshield ?? 0;
   const adaptContract = params.adaptContract ?? ZERO_ADDRESS;
   const adaptParams = params.adaptParams ?? ZERO_BYTES32;
+  const ownerField = params.ownerField ?? ZERO_BYTES32;
+  const publicOutputs = params.publicOutputs ?? [];
 
   // The decoded bound params — carries the CCTP binding (inspection-only) alongside the six proof-bound
   // fields. `hashSpendBoundParams` reads only the proof-bound fields + ciphertexts (must match
@@ -289,6 +334,8 @@ export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>)
     chainID,
     adaptContract,
     adaptParams,
+    ownerField,
+    publicOutputs,
     ...(params.decodedAdaptParams !== undefined ? { decodedAdaptParams: params.decodedAdaptParams } : {}),
   };
   const boundParamsHash = hashSpendBoundParams(boundParamsDecoded, ciphertexts);
@@ -338,6 +385,8 @@ export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>)
       adaptContract,
       adaptParams,
       commitmentCiphertext: ciphertexts,
+      ownerField,
+      publicOutputs,
     };
 
     return {

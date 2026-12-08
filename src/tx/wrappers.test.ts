@@ -35,7 +35,11 @@ const tx = (): TransactionData => ({
   merkleRoot: 111n,
   nullifiers: [9n, 10n],
   commitments: [11n, 12n],
-  boundParams: { treeNumber: 0, minGasPrice: 0n, unshield: 0, chainID: 31337n, adaptContract: ZeroAddress as `0x${string}`, adaptParams: b32(0n) as `0x${string}`, commitmentCiphertext: [CT] },
+  boundParams: {
+    treeNumber: 0, minGasPrice: 0n, unshield: 0, chainID: 31337n, adaptContract: ZeroAddress as `0x${string}`,
+    adaptParams: b32(0n) as `0x${string}`, commitmentCiphertext: [CT],
+    ownerField: b32(0n) as `0x${string}`, publicOutputs: [],
+  },
 });
 const shieldCt = { encryptedBundle: [b32(7n), b32(8n), b32(9n)] as [string, string, string], shieldKey: b32(10n) };
 
@@ -52,28 +56,28 @@ const expectRecovered = (data: string): void => {
 };
 
 describe('wrapper calldata builders (§4.6)', () => {
-  it('atomicCrossChainUnshield — selector 0x2bcba06a, embedded Transaction round-trips', () => {
+  it('atomicCrossChainUnshield — selector 0xd7b5dd30, embedded Transaction round-trips', () => {
     const { to, data } = buildAtomicCrossChainUnshieldCalldata(tx(), {
       poolAddress: POOL, destinationDomain: 3, finalRecipient: `0x${'ab'.repeat(20)}`, maxFee: 500n, uniqueNonce: 7n,
     });
     expect(to).toBe(POOL);
-    expect(data.slice(0, 10)).toBe('0x2bcba06a');
+    expect(data.slice(0, 10)).toBe('0xd7b5dd30');
     expectRecovered(data);
   });
 
-  it('lendAndShield — selector 0xf2987ad1, targets the adapter, round-trips', () => {
+  it('lendAndShield — selector 0x11dd9dcf, targets the adapter, round-trips', () => {
     const { to, data } = buildLendAndShieldCalldata(tx(), { adapterAddress: ADAPTER, npk: 42n, shieldCiphertext: shieldCt });
     expect(to).toBe(ADAPTER);
-    expect(data.slice(0, 10)).toBe('0xf2987ad1');
+    expect(data.slice(0, 10)).toBe('0x11dd9dcf');
     expectRecovered(data);
   });
 
-  it('redeemAndShield — selector 0x7e220759, two-note fee params, round-trips', () => {
+  it('redeemAndShield — selector 0x4ad454fa, two-note fee params, round-trips', () => {
     const { to, data } = buildRedeemAndShieldCalldata(tx(), {
       adapterAddress: ADAPTER, npk: 42n, shieldCiphertext: shieldCt, feeNpk: 43n, feeShieldCiphertext: shieldCt, feeAmount: 1000n,
     });
     expect(to).toBe(ADAPTER);
-    expect(data.slice(0, 10)).toBe('0x7e220759');
+    expect(data.slice(0, 10)).toBe('0x4ad454fa');
     expectRecovered(data);
   });
 
