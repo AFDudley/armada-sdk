@@ -50,11 +50,11 @@ export { planConsolidate, txosAfterConsolidation } from '../tx/consolidate';
 export type { PlanConsolidateParams } from '../tx/consolidate';
 export { maxTransferAmount, maxUnshieldAmount } from '../tx/max-transfer';
 export type { MaxTransferParams, MaxUnshieldParams } from '../tx/max-transfer';
-export { prove, proveAll } from '../tx/prove';
-export type { ProveParams } from '../tx/prove';
+export { prove, proveAll, proveOwnedTransaction } from '../tx/prove';
+export type { ProveParams, ProveOwnedParams } from '../tx/prove';
 export { runPreflight, readShieldsPaused } from '../tx/preflight';
 export type { PreflightQueries, PreflightParams } from '../tx/preflight';
-export { buildWitness, hashSpendBoundParams } from '../tx/witness';
+export { buildWitness, buildOwnedWitness, hashSpendBoundParams, hashBoundParamsCore } from '../tx/witness';
 export type {
   BuildWitnessParams,
   BuiltWitness,
@@ -62,4 +62,8 @@ export type {
   WitnessOutputRequest,
   WitnessSenderContext,
   FormattedCircuitInputs,
+  BuildOwnedWitnessParams,
+  BuiltOwnedWitness,
+  FormattedOwnedCircuitInputs,
+  BoundParamsCoreHashInput,
 } from '../tx/witness';

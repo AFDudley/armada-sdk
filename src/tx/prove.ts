@@ -1,8 +1,11 @@
 // ABOUTME: prove() orchestration + ProofHandle (SPEC §4.6) — witness → artifacts → Groth16 proof →
 // ABOUTME: transact() calldata, wrapped in a handle that owns its calldata (no populate-time re-matching).
 
-import { buildWitness, prepareWitness, signWithin, type BuildWitnessParams, type BuiltWitness } from './witness';
-import { buildTransactCalldata, type TransactionData } from './serialize';
+import {
+  buildWitness, prepareWitness, signWithin, buildOwnedWitness,
+  type BuildWitnessParams, type BuiltWitness, type BuildOwnedWitnessParams, type BuiltOwnedWitness,
+} from './witness';
+import { buildTransactCalldata, buildTransactOwnedCalldata, type TransactionData } from './serialize';
 import type { ArtifactSource, ProverAdapter, ProveOptions } from '../prover/index';
 import type { ProofHandle, TransactCalldata } from './index';
 import {
@@ -151,6 +154,73 @@ async function proveWitness(params: ProveParams, witness: BuiltWitness, options?
     ...(params.unshieldPreimage ? { unshieldPreimage: params.unshieldPreimage } : {}),
   };
   const calldata = buildTransactCalldata([transaction], params.poolAddress);
+
+  return new ProvedTransaction(calldata, transaction, params.expiresAt);
+}
+
+export interface ProveOwnedParams {
+  /** The TransactOwned witness to assemble + prove (contract-owned spend — no EdDSA signer). */
+  readonly witness: BuildOwnedWitnessParams;
+  /** Resolves the compiled artifacts for the witness's circuit shape (`${N}x${M}_owned`). */
+  readonly artifacts: ArtifactSource;
+  readonly prover: ProverAdapter;
+  readonly poolAddress: `0x${string}`;
+  /** Present only for unshields (passed through to the serialized Transaction). */
+  readonly unshieldPreimage?: TransactionData['unshieldPreimage'];
+  /** Optional signer/app policy hint — NOT an on-chain expiry (a proof stays valid until an input is nullified). */
+  readonly expiresAt?: number;
+}
+
+/**
+ * Assemble a TransactOwned witness, resolve the owned shape's artifacts, generate the Groth16 proof off
+ * the caller's `ProverAdapter`, and serialize `transactOwned()` calldata — returned as an inspectable
+ * `ProofHandle`. Unlike `prove()`, there is no signer round-trip: a contract-owned spend's authorization
+ * is `ownerField` alone (checked on-chain against `msg.sender`), not an EdDSA signature.
+ */
+export async function proveOwnedTransaction(params: ProveOwnedParams, options?: ProveOptions): Promise<ProofHandle> {
+  const witness = await buildOwnedWitness(params.witness);
+  return proveOwnedWitness(params, witness, options);
+}
+
+/**
+ * Resolve the owned shape's artifacts, generate the Groth16 proof, self-check it against the EXACT
+ * N+M+3 public-signal layout `PrivacyPool.sol::verifyOwned` supplies — `[merkleRoot, boundParamsHash,
+ * nullifiers[N], commitmentsOut[M], ownerField]`, per TransactOwned.circom's public-signal-layout note
+ * (no npk/transcriptHash; those stay private) — and wrap the `transactOwned()` calldata in a handle. A
+ * public-signal count that doesn't land on N+M+3 is a witness-assembly bug caught here, loudly, rather
+ * than surfacing as an opaque on-chain "IC length does not match input count" revert later.
+ */
+async function proveOwnedWitness(params: ProveOwnedParams, witness: BuiltOwnedWitness, options?: ProveOptions): Promise<ProofHandle> {
+  const artifactSet = await params.artifacts.resolve(witness.shape, options?.signal !== undefined ? { signal: options.signal } : undefined);
+  const proof = await params.prover.prove(witness.formattedInputs, artifactSet, options);
+
+  const { merkleRoot, boundParamsHash, nullifiers, commitmentsOut, ownerField } = witness.publicInputs;
+  const publicSignals = [merkleRoot, boundParamsHash, ...nullifiers, ...commitmentsOut, ownerField];
+  const expectedCount = witness.shape.nullifiers + witness.shape.commitments + 3;
+  if (publicSignals.length !== expectedCount) {
+    throw new ProofVerificationError(
+      `proveOwnedTransaction: expected ${expectedCount} public signals (N+M+3), got ${publicSignals.length}`,
+    );
+  }
+  let verified: boolean;
+  try {
+    verified = await params.prover.verify(proof, publicSignals, artifactSet.vkey);
+  } catch (err) {
+    throw new ProofVerificationError('proveOwnedTransaction: the proof self-check errored', { cause: err });
+  }
+  if (!verified) {
+    throw new ProofVerificationError('proveOwnedTransaction: the generated proof failed its self-check against the verifying key');
+  }
+
+  const transaction: TransactionData = {
+    proof,
+    merkleRoot: witness.publicInputs.merkleRoot,
+    nullifiers: witness.publicInputs.nullifiers,
+    commitments: witness.publicInputs.commitmentsOut,
+    boundParams: witness.boundParams,
+    ...(params.unshieldPreimage ? { unshieldPreimage: params.unshieldPreimage } : {}),
+  };
+  const calldata = buildTransactOwnedCalldata([transaction], params.poolAddress);
 
   return new ProvedTransaction(calldata, transaction, params.expiresAt);
 }

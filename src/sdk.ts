@@ -296,7 +296,10 @@ async function assertSignerHoldsKey(signer: SpendSigner, spendingPublicKey: read
 
 // The storage layout version, part of the deployment namespace: a store written under another version is reset
 // (chain-derived records wiped and rebuilt by a rescan). 2: wallet records moved under per-wallet scopes (#138).
-const STORAGE_SCHEMA_VERSION = 2;
+// 3: `ScanStateSnapshot.preimagesRecorded` added without a version bump (P2a) — a v2 snapshot missing it now
+// restores cleanly (the field is optional), but the bump still forces a rebuild for any store written before
+// that fix shipped, so a half-migrated snapshot never silently loses preimage-recorded history.
+const STORAGE_SCHEMA_VERSION = 3;
 
 /**
  * Resolve the per-wallet storage handle: the wallet's own scope of the shared adapter (`ScopedStore`, tagged with

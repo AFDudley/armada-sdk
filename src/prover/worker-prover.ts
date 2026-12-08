@@ -12,6 +12,24 @@ import { AbortedError, ProverWorkerError } from '../errors';
  * their Worker (Vite/webpack own the worker-entry bundling). node stays on `createSnarkjsProver`.
  */
 
+/** A `Promise` plus its resolver pair, exposed outside the executor — this project's target lib predates
+ * `Promise.withResolvers` (ES2024), so this is a minimal ponyfill of the same shape. */
+interface Deferred<T> {
+  readonly promise: Promise<T>;
+  readonly resolve: (value: T) => void;
+  readonly reject: (error: Error) => void;
+}
+
+function withResolvers<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 // ── Message protocol ──
 export type ProverWorkerRequest =
   | { readonly id: number; readonly op: 'prove'; readonly input: unknown; readonly wasm: Uint8Array; readonly zkey: Uint8Array }
@@ -89,15 +107,26 @@ interface LiveWorker {
  *   - a worker failure (`onError`) rejects that worker's in-flight requests with `ProverWorkerError`;
  *   - aborting an in-flight request terminates the worker (snarkjs can't be interrupted mid-proof, and a
  *     retry must not prove alongside the abandoned proof): the aborted request rejects with
- *     `AbortedError`, any others on that worker with `ProverWorkerError`.
+ *     `AbortedError`, any others on that worker with `ProverWorkerError`;
+ *   - `options.requestTimeoutMs`, if set, bounds how long ANY single request (prove/verify/close) waits
+ *     for a reply: a worker wedged in snarkjs/wasm (no crash, no error event — just never replies) would
+ *     otherwise hang the caller forever. A timed-out request rejects with `ProverWorkerError` and the
+ *     worker is retired (terminated) exactly like an abort, since a wedged worker can't safely keep
+ *     serving other requests. `undefined` (the default) disables this — unbounded wait, prior behavior.
  *
  * Either way the next request starts a fresh worker. `close()` rejects in-flight requests, posts a close
  * request (so the worker terminates its curve threads), terminates the worker, and never spawns another.
  */
-export function createWorkerProver(spawn: () => WorkerChannel): ProverAdapter {
+export interface WorkerProverOptions {
+  /** Max time (ms) to wait for one request's reply before treating the worker as hung. */
+  readonly requestTimeoutMs?: number;
+}
+
+export function createWorkerProver(spawn: () => WorkerChannel, options?: WorkerProverOptions): ProverAdapter {
   let live: LiveWorker | undefined;
   let nextId = 0;
   let closed = false;
+  const requestTimeoutMs = options?.requestTimeoutMs;
 
   // Terminate the live worker and fail every request it still owes a reply. Events from a worker that
   // is no longer live (a late error, a stale reply) are ignored.
@@ -136,30 +165,42 @@ export function createWorkerProver(spawn: () => WorkerChannel): ProverAdapter {
   const request = (msg: RequestPayload, signal?: AbortSignal, onProgress?: (p: ProofProgress) => void): Promise<ProverWorkerReply> => {
     const id = nextId;
     nextId += 1;
-    return new Promise<ProverWorkerReply>((resolve, reject) => {
-      if (closed) {
-        reject(new ProverWorkerError('worker prover: closed'));
-        return;
-      }
-      if (signal?.aborted) {
-        reject(new AbortedError('prove: aborted before start'));
-        return;
-      }
-      const worker = liveWorker();
-      const onAbort = (): void => {
-        // Reject the caller now, then stop the worker so it doesn't keep running the abandoned proof.
-        if (!worker.pending.delete(id)) return;
-        reject(new AbortedError('prove: aborted'));
-        retire(worker, new ProverWorkerError('prover worker: terminated to cancel another request — retry'));
-      };
-      worker.pending.set(id, {
-        resolve: (r) => { signal?.removeEventListener('abort', onAbort); resolve(r); },
-        reject: (e) => { signal?.removeEventListener('abort', onAbort); reject(e); },
-        ...(onProgress !== undefined ? { onProgress } : {}),
-      });
-      signal?.addEventListener('abort', onAbort, { once: true });
-      worker.channel.post({ ...msg, id } as ProverWorkerRequest);
+    const { promise, resolve, reject } = withResolvers<ProverWorkerReply>();
+    if (closed) {
+      reject(new ProverWorkerError('worker prover: closed'));
+      return promise;
+    }
+    if (signal?.aborted) {
+      reject(new AbortedError('prove: aborted before start'));
+      return promise;
+    }
+    const worker = liveWorker();
+    let timer: NodeJS.Timeout | undefined;
+    const onAbort = (): void => {
+      // Reject the caller now, then stop the worker so it doesn't keep running the abandoned proof.
+      if (!worker.pending.delete(id)) return;
+      clearTimeout(timer);
+      reject(new AbortedError('prove: aborted'));
+      retire(worker, new ProverWorkerError('prover worker: terminated to cancel another request — retry'));
+    };
+    worker.pending.set(id, {
+      resolve: (r) => { clearTimeout(timer); signal?.removeEventListener('abort', onAbort); resolve(r); },
+      reject: (e) => { clearTimeout(timer); signal?.removeEventListener('abort', onAbort); reject(e); },
+      ...(onProgress !== undefined ? { onProgress } : {}),
     });
+    signal?.addEventListener('abort', onAbort, { once: true });
+    if (requestTimeoutMs !== undefined) {
+      timer = setTimeout(() => {
+        // Same shape as onAbort: reject the caller, then retire the worker (terminate it) so a wedged
+        // proof can't keep tying up the worker/curve threads for whatever request comes next.
+        if (!worker.pending.delete(id)) return;
+        signal?.removeEventListener('abort', onAbort);
+        reject(new ProverWorkerError(`prover worker: request timed out after ${requestTimeoutMs}ms — treating the worker as hung`));
+        retire(worker, new ProverWorkerError('prover worker: terminated after a request timed out — retry'));
+      }, requestTimeoutMs);
+    }
+    worker.channel.post({ ...msg, id } as ProverWorkerRequest);
+    return promise;
   };
 
   return {

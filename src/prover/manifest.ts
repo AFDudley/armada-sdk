@@ -15,8 +15,9 @@ export interface ArtifactDigest {
 /** Keyed by shape (`${nullifiers}x${commitments}`) — emitted by the armada-circuits build. */
 export type ArtifactManifest = Readonly<Record<string, ArtifactDigest>>;
 
+/** Keyed by shape (`${nullifiers}x${commitments}`, with a `_owned` suffix for the TransactOwned variant). */
 export function shapeKey(shape: CircuitShape): string {
-  return `${shape.nullifiers}x${shape.commitments}`;
+  return `${shape.nullifiers}x${shape.commitments}${shape.owned === true ? '_owned' : ''}`;
 }
 
 function sha256Hex(bytes: Uint8Array): string {

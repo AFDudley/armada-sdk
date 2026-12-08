@@ -1,6 +1,7 @@
 // ABOUTME: Structural tests for buildWitness (§4.6) — validates the computable invariants: nullifiers,
 // ABOUTME: commitments, fee-first output ciphertexts, and the EdDSA spend-auth signature over the digest.
 
+import { AbiCoder } from 'ethers';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -245,6 +246,45 @@ describe('buildWitness (§4.6)', () => {
     const SNARK_PRIME = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
     expect(built.publicInputs.boundParamsHash).toBeLessThan(SNARK_PRIME);
     expect(built.publicInputs.boundParamsHash).toBeGreaterThan(0n);
+  });
+
+  it('hashes minGasPrice as uint72 (Charter PoolSol.sol), not the legacy Railgun uint48 — a value \u2265 2^48 overflows the old width', async () => {
+    const BIG_MIN_GAS_PRICE = 1n << 50n; // > 2^48 - 1, the legacy Railgun uint48 ceiling
+    const { input, merkleRoot } = await makeInput(5n);
+    const built = await buildWitness({
+      inputs: [input],
+      outputs: [{ receiverAddress: recipient.shieldedAddress, value: 5n }],
+      tokenAddress: USDC, sender: senderCtx(), signer, summary,
+      merkleRoot, treeNumber: 0, chainType: 0, chainId: 31337,
+      minGasPrice: BIG_MIN_GAS_PRICE,
+    });
+    const SNARK_PRIME = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+    // The SDK's hasher (Charter's `uint72 minGasPrice`, IArmadaPool.sol) encodes the full value and
+    // reduces cleanly into the field — nothing overflows, nothing truncates.
+    expect(built.publicInputs.boundParamsHash).toBeLessThan(SNARK_PRIME);
+    expect(built.publicInputs.boundParamsHash).toBeGreaterThan(0n);
+    expect(built.boundParams.minGasPrice).toBe(BIG_MIN_GAS_PRICE);
+
+    // The legacy stock-Railgun ABI shape (`uint48 minGasPrice`) cannot represent this value AT ALL —
+    // ethers' AbiCoder throws a numeric-overflow error encoding it. This is the concrete proof that
+    // uint72 is a genuinely WIDER field, not just a type-level relabeling: a minGasPrice this large
+    // would have reverted under the original uint48 encoding this fork replaced (witness.ts's
+    // `BOUND_PARAMS_CORE_ABI_TYPE` comment), rather than silently producing a different-but-valid hash.
+    const LEGACY_UINT48_ABI_TYPE =
+      'tuple(uint16 treeNumber, uint48 minGasPrice, uint8 unshield, uint64 chainID, address adaptContract, bytes32 adaptParams)';
+    expect(() =>
+      AbiCoder.defaultAbiCoder().encode(
+        [LEGACY_UINT48_ABI_TYPE],
+        [{
+          treeNumber: 0,
+          minGasPrice: BIG_MIN_GAS_PRICE,
+          unshield: 0,
+          chainID: 31337n,
+          adaptContract: '0x0000000000000000000000000000000000000000',
+          adaptParams: `0x${'00'.repeat(32)}`,
+        }],
+      ),
+    ).toThrow(/out-of-bounds/i);
   });
 });
 

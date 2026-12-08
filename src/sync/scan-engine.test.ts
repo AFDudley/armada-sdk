@@ -5,7 +5,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { initPoseidonPromise, getTokenDataERC20, TransactNote, type TokenData } from '../core/index';
 import { deriveKeyset } from '../wallet/derive';
 import { UTXOMerkletree } from './merkletree';
-import { WalletScanState, ownedNoteFromTransactNote, type WalletDecryptors, type OwnedNote } from './scan-engine';
+import { WalletScanState, ownedNoteFromTransactNote, type WalletDecryptors, type OwnedNote, type ScanStateSnapshot } from './scan-engine';
 import { PendingSpends } from './pending-spends';
 import type { DecodedPoolEvents, DecodedTransactCommitment, DecodedShieldCommitment } from './event-decoder';
 import { createTransferNote, encryptNoteToReceiver, tryDecryptCommitment, type CommitmentCiphertextV2 } from './note-crypto';
@@ -421,6 +421,19 @@ describe('wallet scan orchestrator (§4.4)', () => {
       expect(transfer).toMatchObject({ memo: 'thanks for lunch', senderShieldedAddress: '0zk1sender' });
       expect(shield?.shieldFee).toBe(3n);
       expect(restored.ownedTxos()).toEqual(state.ownedTxos());
+    });
+  });
+
+  describe('restore — a pre-P2a (v2) snapshot missing preimagesRecorded (regression)', () => {
+    it('restores cleanly with no preimages recorded, instead of throwing on the missing field', () => {
+      // A real STORAGE_SCHEMA_VERSION-2 snapshot (written before preimagesRecorded existed) has no
+      // `preimagesRecorded` key at all — simulated here by omitting it, not by passing `[]`, so the
+      // guard (`snapshot.preimagesRecorded ?? []`) is the thing actually under test.
+      const v2Snapshot: ScanStateSnapshot = {
+        trees: [], txos: [], spent: [], unshields: [], sent: [],
+      };
+      const restored = WalletScanState.restore(v2Snapshot);
+      expect(restored.preimagesRecordedEvents()).toEqual([]);
     });
   });
 });

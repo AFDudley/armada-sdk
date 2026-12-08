@@ -129,8 +129,11 @@ export interface ScanStateSnapshot {
    * before this field restore cleanly (treated as none). `[txid, feeString]` pairs.
    */
   readonly shieldRelayerFees?: ReadonlyArray<readonly [string, string]>;
-  /** Contract-owned commitments whose plaintext preimage became readable via `preimageOf` (P2a). */
-  readonly preimagesRecorded: ReadonlyArray<{
+  /** Contract-owned commitments whose plaintext preimage became readable via `preimageOf` (P2a). Optional
+   * — a v2 snapshot written before this field existed restores cleanly (treated as none), same as
+   * `shieldRelayerFees` above; bump `STORAGE_SCHEMA_VERSION` (src/sdk.ts) for any FUTURE snapshot shape
+   * change so this can't recur silently. */
+  readonly preimagesRecorded?: ReadonlyArray<{
     readonly commitment: string;
     readonly blockNumber: number;
     readonly txid: string;
@@ -501,7 +504,9 @@ export class WalletScanState {
         txid: u.txid,
       });
     }
-    for (const p of snapshot.preimagesRecorded) {
+    // `preimagesRecorded` is optional — pre-P2a / pre-field snapshots restore as none (same guard as
+    // `shieldRelayerFees` below).
+    for (const p of snapshot.preimagesRecorded ?? []) {
       state.preimagesRecorded.push({ commitment: p.commitment, blockNumber: p.blockNumber, txid: p.txid });
     }
     for (const s of snapshot.sent) {

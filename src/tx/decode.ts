@@ -51,8 +51,10 @@ const UNSHIELD_NONE = 0;
 const iface = new Interface(TRANSACT_ABI as unknown as string[]);
 const ownedIface = new Interface(TRANSACT_OWNED_ABI as unknown as string[]);
 const wrapperIface = new Interface(WRAPPER_ABI as unknown as string[]);
-// Selector → wrapper function name (each embeds the Transaction at arg 0). Verified: 0x2bcba06a /
-// 0xf2987ad1 / 0x7e220759 (ethers id(sig).slice(0,10)).
+// Selector → wrapper function name (each embeds the Transaction at arg 0). Verified: 0xd7b5dd30 /
+// 0x11dd9dcf / 0x4ad454fa (ethers id(sig).slice(0,10)) — recomputed against the CURRENT 9-field
+// TRANSACTION_STRUCT (ownerField/publicOutputs, P2a); the struct's field list is consensus-critical to
+// the selector, so a stale comment here silently drifts from reality on the next struct change too.
 const WRAPPER_FN_BY_SELECTOR: Record<string, string> = {};
 for (const fn of ['atomicCrossChainUnshield', 'lendAndShield', 'redeemAndShield']) {
   WRAPPER_FN_BY_SELECTOR[wrapperIface.getFunction(fn)!.selector] = fn;

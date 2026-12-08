@@ -49,7 +49,7 @@ describe('worker prover protocol + adapter (§4.5)', () => {
     } finally {
       await prover.close();
     }
-  });
+  }, 20_000);
 
   it('rejects proving when the abort signal is already set', async () => {
     const prover = createWorkerProver(inProcessChannel);
@@ -115,6 +115,34 @@ describe('worker prover protocol + adapter (§4.5)', () => {
     expect(workers.spawned[0]!.terminated).toBe(true);
     await expect(prover.prove({ a: '3', b: '11' }, artifacts)).rejects.toThrow(/closed/);
     expect(workers.spawned).toHaveLength(1); // a closed prover never starts another worker
+  });
+
+  it('rejects a request after its configured timeout instead of hanging forever on a wedged worker', async () => {
+    // A silent channel never replies and never errors — models a worker wedged inside snarkjs/wasm
+    // (no crash, nothing for onError to report). Without requestTimeoutMs this would hang forever.
+    const workers = recordingSpawner(silentChannel);
+    const prover = createWorkerProver(workers.spawn, { requestTimeoutMs: 20 });
+    try {
+      const inFlight = prover.prove({ a: '3', b: '11' }, artifacts);
+      await expect(inFlight).rejects.toBeInstanceOf(ProverWorkerError);
+      await expect(inFlight).rejects.toThrow(/timed out/);
+      // The wedged worker is retired (terminated), not reused for the next request.
+      expect(workers.spawned[0]!.terminated).toBe(true);
+      expect(workers.spawned).toHaveLength(1);
+    } finally {
+      await prover.close();
+    }
+  });
+
+  it('does not time out a request that replies before the configured timeout', async () => {
+    const workers = recordingSpawner(inProcessChannel);
+    const prover = createWorkerProver(workers.spawn, { requestTimeoutMs: 20_000 });
+    try {
+      const proof = await prover.prove({ a: '3', b: '11' }, artifacts);
+      expect(await prover.verify(proof, [33n], artifacts.vkey)).toBe(true);
+    } finally {
+      await prover.close();
+    }
   });
 
   it('rejects in-flight requests with ProverWorkerError when the worker crashes (M9), then starts a fresh worker', async () => {

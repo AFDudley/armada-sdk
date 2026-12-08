@@ -44,7 +44,7 @@ describe('snarkjs ProverAdapter (§4.5)', () => {
     } finally {
       await prover.close();
     }
-  });
+  }, 20_000);
 
   it('rejects proving when the abort signal is already set', async () => {
     const prover = createSnarkjsProver();

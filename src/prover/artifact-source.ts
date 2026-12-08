@@ -1,15 +1,17 @@
 // ABOUTME: HttpArtifactSource (SPEC §4.5) — resolves compiled circuit artifacts by shape over HTTP, matching the
-// ABOUTME: armada-circuits/build layout. The Node filesystem source lives in src/node (the `@armada/sdk/node` entry).
+// ABOUTME: armada-circuits build layout. The Node filesystem source lives in src/node (the `@armada/sdk/node` entry).
 
 import type { ArtifactResolveOptions, ArtifactSet, ArtifactSource, CircuitShape } from './index';
-import { verifyArtifactIntegrity, type ArtifactManifest } from './manifest';
+import { verifyArtifactIntegrity, shapeKey, type ArtifactManifest } from './manifest';
 import { AbortedError } from '../errors';
 
 /** How long `HttpArtifactSource` waits for one shape's artifacts to download before giving up. */
 const DEFAULT_HTTP_TIMEOUT_MS = 120_000;
 
+/** Shape directory name within `armada-circuits/build/` — same key `shapeKey` uses (`${N}x${M}`, or
+ * `${N}x${M}_owned` for the TransactOwned variant), so the manifest and the on-disk layout can't diverge. */
 export function shapeDir(shape: CircuitShape): string {
-  return `${shape.nullifiers}x${shape.commitments}`;
+  return shapeKey(shape);
 }
 
 /** Relative paths within a shape's build directory (armada-circuits/build/<N>x<M>/). */

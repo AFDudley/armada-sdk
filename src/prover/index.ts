@@ -1,10 +1,13 @@
 // ABOUTME: Prover + artifact contracts (SPEC §4.5) — worker-first Groth16, injected artifact source.
 // ABOUTME: snarkjs + WASM load inside the worker; a same-thread fallback exists for tests. FROZEN.
 
-/** Circuit shape = (input count, output count) → selects the compiled artifact set. */
+/** Circuit shape = (input count, output count, owned variant) → selects the compiled artifact set.
+ * `owned` selects the TransactOwned circuit (P2a contract-owned-spend path, `${N}x${M}_owned` in
+ * armada-circuits' build layout) instead of the ordinary Transact circuit — same (N, M) can have both. */
 export interface CircuitShape {
   readonly nullifiers: number;
   readonly commitments: number;
+  readonly owned?: boolean;
 }
 
 export interface ArtifactSet {
@@ -86,7 +89,7 @@ export type { ArtifactDigest, ArtifactManifest } from './manifest';
 // snarkjs Groth16 provers — same-thread (node/tests) + worker protocol/adapter (off-main-thread).
 export { createSnarkjsProver } from './snarkjs-prover';
 export { createWorkerProver, createProverWorkerHandler, webWorkerChannel } from './worker-prover';
-export type { WorkerChannel, ProverWorkerRequest, ProverWorkerReply, BrowserWorkerLike } from './worker-prover';
+export type { WorkerChannel, ProverWorkerRequest, ProverWorkerReply, BrowserWorkerLike, WorkerProverOptions } from './worker-prover';
 
 // Concrete artifact source — resolves compiled circuit artifacts by shape over HTTP. (The Node filesystem
 // source is on the `@armada/sdk/node` entry, so browser bundles never see `node:fs`.)

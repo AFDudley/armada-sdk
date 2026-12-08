@@ -11,8 +11,8 @@ import {
   TransactNote,
   verifyMerkleProof,
   verifyEDDSA,
-  hashBoundParamsV2,
 } from '../../src/core/index';
+import { hashBoundParamsCore } from '../../src/tx/witness';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const load = (name: string) => JSON.parse(readFileSync(join(HERE, name), 'utf8'));
@@ -65,10 +65,38 @@ describe('core parity — note public key (npk)', () => {
   }
 });
 
-describe('core parity — boundParams hash (hashBoundParamsV2)', () => {
+// `BoundParamsCoreHashInput`'s shape (`src/tx/witness.ts`) — `minGasPrice`/`chainID`/`unshield` are
+// `bigint`/`number`, but the captured vectors store them as either decimal (boundparams-hash-vectors.json)
+// or 0x-padded hex (transaction-struct-vectors.json) strings; `B`/`Number` parse either representation.
+interface VectorBoundParams {
+  readonly treeNumber: number;
+  readonly minGasPrice: string;
+  readonly unshield: number | string;
+  readonly chainID: string;
+  readonly adaptContract: string;
+  readonly adaptParams: string;
+  readonly commitmentCiphertext: readonly {
+    readonly ciphertext: readonly string[];
+    readonly blindedSenderViewingKey: string;
+    readonly blindedReceiverViewingKey: string;
+    readonly annotationData: string;
+    readonly memo: string;
+  }[];
+}
+const toBoundParamsCore = (bp: VectorBoundParams) => ({
+  treeNumber: bp.treeNumber,
+  minGasPrice: B(bp.minGasPrice),
+  unshield: Number(bp.unshield),
+  chainID: B(bp.chainID),
+  adaptContract: bp.adaptContract,
+  adaptParams: bp.adaptParams,
+  commitmentCiphertext: bp.commitmentCiphertext,
+});
+
+describe('core parity — boundParams hash (hashBoundParamsCore)', () => {
   for (const [i, v] of load('boundparams-hash-vectors.json').vectors.entries()) {
     it(`vector ${i}`, () => {
-      expect(hashBoundParamsV2(v.boundParams)).toBe(B(v.boundParamsHash));
+      expect(hashBoundParamsCore(toBoundParamsCore(v.boundParams))).toBe(B(v.boundParamsHash));
     });
   }
 });
@@ -90,7 +118,7 @@ describe('core parity — EdDSA spend authorization (verifyEDDSA)', () => {
 describe('core parity — TransactionStructV2 (boundParams consistency)', () => {
   for (const [i, v] of load('transaction-struct-vectors.json').vectors.entries()) {
     it(`vector ${i} (shape ${v.shape.nullifiers}x${v.shape.commitments})`, () => {
-      expect(hashBoundParamsV2(v.boundParams)).toBe(B(v.boundParamsHash));
+      expect(hashBoundParamsCore(toBoundParamsCore(v.boundParams))).toBe(B(v.boundParamsHash));
     });
   }
 });

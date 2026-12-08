@@ -13,7 +13,7 @@ import {
   verifyEDDSA,
 } from '../core/index';
 import { createTransferNote, encryptNoteToReceiver, type CommitmentCiphertextV2 } from '../sync/index';
-import { AbortedError, SignerContractViolationError } from '../errors';
+import { AbortedError, InvalidRequestError, SignerContractViolationError } from '../errors';
 import type { SpendSigner, SpendSignRequest, EddsaSignature } from '../wallet/index';
 import type { PlanSummary, DecodedBoundParams, CctpBinding } from './index';
 import type { CircuitShape } from '../prover/index';
@@ -51,7 +51,7 @@ const SNARK_SCALAR_FIELD = 21888242871839275222246405745257275088548364400416034
 
 const abiCoder = AbiCoder.defaultAbiCoder();
 
-interface BoundParamsCoreHashInput {
+export interface BoundParamsCoreHashInput {
   readonly treeNumber: number;
   readonly minGasPrice: bigint;
   readonly unshield: number;
@@ -69,7 +69,7 @@ interface BoundParamsCoreHashInput {
 
 // `keccak256(abi.encode(BoundParamsCore)) % SNARK_SCALAR_FIELD` — byte-for-byte what `PoolContract.lean`'s
 // `boundParamsHash` computes on-chain over the pool's own `BoundParamsCore` struct.
-function hashBoundParamsCore(core: BoundParamsCoreHashInput): bigint {
+export function hashBoundParamsCore(core: BoundParamsCoreHashInput): bigint {
   const encoded = abiCoder.encode([BOUND_PARAMS_CORE_ABI_TYPE], [core]);
   return BigInt(keccak256(encoded)) % SNARK_SCALAR_FIELD;
 }
@@ -398,4 +398,200 @@ export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>)
   };
 
   return { signRequest: { message, context }, finalize };
+}
+
+// ════════════════════════════════════════════════════════════
+// TransactOwned witness (P2a contract-owned spend) — armada-circuits
+// src/operations/TransactOwned.circom (feat/owned-transact-align @ ade636f).
+// ════════════════════════════════════════════════════════════
+
+/**
+ * The flattened TransactOwned circuit inputs, in EXACTLY the signal order
+ * `TransactOwned(N, M)` declares them (armada-circuits' compiled `.sym` map confirms this order for
+ * every witness index): public `[merkleRoot, boundParamsHash, nullifiers[N], commitmentsOut[M],
+ * ownerField]` first, then the private `token, randomIn[N], valueIn[N], pathElements[N*16],
+ * leavesIndices[N], npkOut[M], valueOut[M]`. Unlike the ordinary transfer circuit, there is no
+ * `publicKey`/`signature` (no EdDSA) and no `nullifyingKey` — `npk`/`nullifier` derive from `ownerField`
+ * alone, and `npk` itself is never a circuit input/output (a private intermediate signal; see that
+ * file's public-signal-layout note).
+ */
+export interface FormattedOwnedCircuitInputs {
+  readonly merkleRoot: bigint;
+  readonly boundParamsHash: bigint;
+  readonly nullifiers: bigint[];
+  readonly commitmentsOut: bigint[];
+  readonly ownerField: bigint;
+  readonly token: bigint;
+  readonly randomIn: bigint[];
+  readonly valueIn: bigint[];
+  readonly pathElements: bigint[];
+  readonly leavesIndices: bigint[];
+  readonly npkOut: bigint[];
+  readonly valueOut: bigint[];
+}
+
+export interface BuiltOwnedWitness {
+  readonly formattedInputs: FormattedOwnedCircuitInputs;
+  /** Public signals in on-chain order — `PrivacyPool.sol::verifyOwned`'s `inputs` array, exactly
+   * N+M+3 entries: `[merkleRoot, boundParamsHash, ...nullifiers, ...commitmentsOut, ownerField]`. */
+  readonly publicInputs: {
+    readonly merkleRoot: bigint;
+    readonly boundParamsHash: bigint;
+    readonly nullifiers: bigint[];
+    readonly commitmentsOut: bigint[];
+    readonly ownerField: bigint;
+  };
+  /** The full bound params (with output ciphertexts) — feeds `buildTransactOwnedCalldata`. */
+  readonly boundParams: TransactionBoundParams;
+  readonly shape: CircuitShape;
+}
+
+export interface BuildOwnedWitnessParams {
+  readonly inputs: readonly WitnessInput[];
+  readonly outputs: readonly WitnessOutputRequest[];
+  readonly tokenAddress: `0x${string}`;
+  /**
+   * Identity used ONLY to encrypt output-note ciphertexts (the same ECIES send path `buildWitness`
+   * uses) — NOT a spend-authorization key. A contract-owned spend's authorization is `ownerField`
+   * alone, checked on-chain against `msg.sender` (ITransactModule.sol), so there is no EdDSA signer
+   * and no `SpendSigner` round-trip here (contrast `buildWitness`/`prepareWitness`).
+   */
+  readonly sender: WitnessSenderContext;
+  /** The plan summary — carried through for inspection parity with `BuildWitnessParams`. */
+  readonly summary: PlanSummary;
+  readonly merkleRoot: bigint;
+  readonly treeNumber: number;
+  readonly chainType: number;
+  readonly chainId: number;
+  readonly minGasPrice?: bigint;
+  /** UnshieldFlag for boundParams (0 NONE / 1 UNSHIELD / 2 OVERRIDE). */
+  readonly unshield?: number;
+  readonly unshieldOutput?: { readonly recipient: `0x${string}`; readonly value: bigint };
+  readonly adaptContract?: `0x${string}`;
+  readonly adaptParams?: `0x${string}`;
+  /**
+   * The contract-owned-spend authorization field (`uint256(uint160(owner))`) — derives every input
+   * note's `npk = Poseidon(ownerField, random)` and `nullifier = Poseidon(ownerField, leafIndex)`
+   * (TransactOwned.circom §1a/§1d) and is checked on-chain against `msg.sender`. Required and non-zero:
+   * an owned witness has no other authorization, unlike a regular transact's EdDSA spend key.
+   */
+  readonly ownerField: `0x${string}`;
+  readonly publicOutputs?: readonly CommitmentPreimage[];
+  readonly decodedAdaptParams?: CctpBinding;
+}
+
+/**
+ * Assemble a TransactOwned witness (SPEC owned-transact): the same output-note creation/encryption
+ * `buildWitness` uses, but each INPUT note's `npk`/nullifier derive from `ownerField` directly
+ * (TransactOwned.circom) instead of from a wallet's `masterPublicKey`/`nullifyingKey` — and there is no
+ * EdDSA signature to request, since the contract's own `msg.sender == ownerField` check on-chain is the
+ * authorization. `TransactNote.getHash`/`getNullifier` are the SAME Poseidon formulas the circuit uses
+ * (`getNullifier(key, leafIndex) === poseidon([key, leafIndex])`), with `ownerField` standing in for
+ * the key — so reusing them keeps this byte-identical to the non-owned path's primitives.
+ */
+export async function buildOwnedWitness(params: BuildOwnedWitnessParams): Promise<BuiltOwnedWitness> {
+  if (params.ownerField === ZERO_BYTES32) {
+    throw new InvalidRequestError('buildOwnedWitness: ownerField is required (zero would be unspendable on-chain)');
+  }
+  const ownerField = hexToBigInt(params.ownerField);
+  const tokenData = getTokenDataERC20(params.tokenAddress);
+  const tokenHash = getTokenDataHash(tokenData);
+  const senderAddressData = decodeAddress(params.sender.senderAddress);
+
+  // Output notes — identical to buildWitness's: create + encrypt each to its receiver. TransactOwned
+  // constrains only `commitmentsOut[j] === Poseidon(npkOut[j], token, valueOut[j])` (§2) — it places no
+  // ownership requirement on OUTPUTS, matching ShieldedRagequit.ragequit's design (docs/wallet-shielded-
+  // ragequit.md): the contract spends ITS OWN owner-derived input note out to an ordinary wallet npk.
+  const outNotes: TransactNote[] = [];
+  const ciphertexts: CommitmentCiphertextV2[] = [];
+  for (const out of params.outputs) {
+    const receiverAddressData = decodeAddress(out.receiverAddress);
+    const note = createTransferNote({
+      receiverAddressData,
+      senderAddressData,
+      value: out.value,
+      tokenData,
+      ...(out.memo !== undefined ? { memoText: out.memo } : {}),
+      ...(out.outputType !== undefined ? { outputType: out.outputType } : {}),
+    });
+    const ciphertext = await encryptNoteToReceiver(
+      note,
+      {
+        masterPublicKey: params.sender.masterPublicKey,
+        viewingPublicKey: params.sender.viewingPublicKey,
+        viewingPrivateKey: params.sender.viewingPrivateKey,
+      },
+      receiverAddressData.viewingPublicKey,
+    );
+    outNotes.push(note);
+    ciphertexts.push(ciphertext);
+  }
+
+  const unshieldNote = params.unshieldOutput
+    ? new UnshieldNoteERC20(params.unshieldOutput.recipient, params.unshieldOutput.value, params.tokenAddress)
+    : undefined;
+
+  const npkOut = [...outNotes.map((n) => n.notePublicKey), ...(unshieldNote ? [unshieldNote.notePublicKey] : [])];
+  const valueOut = [...outNotes.map((n) => n.value), ...(unshieldNote ? [unshieldNote.value] : [])];
+  const commitmentsOut = [...outNotes.map((n) => n.hash), ...(unshieldNote ? [unshieldNote.hash] : [])];
+
+  // Input notes — npk/nullifier derived from ownerField (TransactOwned.circom §1a/§1d), NOT from a
+  // wallet nullifyingKey/masterPublicKey. `TransactNote.getNullifier(key, leafIndex)` is already exactly
+  // `poseidon([key, leafIndex])` — the circuit's own `nullifier = Poseidon(ownerField, leafIndex)` — so
+  // passing `ownerField` as the "key" reuses it unmodified.
+  const nullifiers = params.inputs.map((i) => TransactNote.getNullifier(ownerField, i.position));
+
+  const chainID = fullNetworkID(params.chainType, params.chainId);
+  const minGasPrice = params.minGasPrice ?? 0n;
+  const unshield = params.unshield ?? 0;
+  const adaptContract = params.adaptContract ?? ZERO_ADDRESS;
+  const adaptParams = params.adaptParams ?? ZERO_BYTES32;
+  const publicOutputs = params.publicOutputs ?? [];
+
+  const boundParamsDecoded: DecodedBoundParams = {
+    treeNumber: params.treeNumber,
+    minGasPrice,
+    unshield,
+    chainID,
+    adaptContract,
+    adaptParams,
+    ownerField: params.ownerField,
+    publicOutputs,
+    ...(params.decodedAdaptParams !== undefined ? { decodedAdaptParams: params.decodedAdaptParams } : {}),
+  };
+  const boundParamsHash = hashSpendBoundParams(boundParamsDecoded, ciphertexts);
+
+  const formattedInputs: FormattedOwnedCircuitInputs = {
+    merkleRoot: params.merkleRoot,
+    boundParamsHash,
+    nullifiers,
+    commitmentsOut,
+    ownerField,
+    token: hexToBigInt(tokenHash),
+    randomIn: params.inputs.map((i) => hexToBigInt(i.random)),
+    valueIn: params.inputs.map((i) => i.value),
+    pathElements: params.inputs.flatMap((i) => [...i.merkleProofElements]),
+    leavesIndices: params.inputs.map((i) => BigInt(i.position)),
+    npkOut,
+    valueOut,
+  };
+
+  const boundParams: TransactionBoundParams = {
+    treeNumber: params.treeNumber,
+    minGasPrice,
+    unshield,
+    chainID,
+    adaptContract,
+    adaptParams,
+    commitmentCiphertext: ciphertexts,
+    ownerField: params.ownerField,
+    publicOutputs,
+  };
+
+  return {
+    formattedInputs,
+    publicInputs: { merkleRoot: params.merkleRoot, boundParamsHash, nullifiers, commitmentsOut, ownerField },
+    boundParams,
+    shape: { nullifiers: params.inputs.length, commitments: commitmentsOut.length, owned: true },
+  };
 }
