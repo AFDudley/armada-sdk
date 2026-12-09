@@ -8,16 +8,22 @@ import { AbortedError } from '../errors';
 /** How long `HttpArtifactSource` waits for one shape's artifacts to download before giving up. */
 const DEFAULT_HTTP_TIMEOUT_MS = 120_000;
 
-/** Shape directory name within `armada-circuits/build/` — same key `shapeKey` uses (`${N}x${M}`, or
- * `${N}x${M}_owned` for the TransactOwned variant), so the manifest and the on-disk layout can't diverge. */
+/** Shape directory name within armada-circuits' PACKAGED release layout (`scripts/release.sh`) — same
+ * key `shapeKey` uses (`${N}x${M}`, or `${N}x${M}_owned` for the TransactOwned variant), so the manifest
+ * and the on-disk layout can't diverge. */
 export function shapeDir(shape: CircuitShape): string {
   return shapeKey(shape);
 }
 
-/** Relative paths within a shape's build directory (armada-circuits/build/<N>x<M>/). */
+/** Relative paths within a shape's directory of a PACKAGED armada-circuits release
+ * (`<release>/<version>/<N>x<M>/...`, e.g. `armada-circuits/release/dev-20261209/1x1_owned/`). This is a
+ * FLAT layout — `scripts/release.sh` copies the wasm OUT of the circom compiler's own
+ * `build/<shape>/main_<shape>_js/` working directory specifically so the shipped tree matches this
+ * shape (its own header comment says so); pointing a source at the compiler's raw `build/` directory
+ * instead of a packaged `release/<version>/` directory will not resolve. */
 export function artifactPaths(shape: CircuitShape): { wasm: string; zkey: string; vkey: string } {
   const key = shapeDir(shape);
-  return { wasm: `${key}/main_${key}_js/main_${key}.wasm`, zkey: `${key}/final.zkey`, vkey: `${key}/vkey.json` };
+  return { wasm: `${key}/main_${key}.wasm`, zkey: `${key}/final.zkey`, vkey: `${key}/vkey.json` };
 }
 
 /**

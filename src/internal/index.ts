@@ -32,6 +32,7 @@ export type { PendingSpend, BalanceOptions } from '../sync/balances';
 export { newReceivedNotes, ownSpendTxids } from '../sync/history';
 export { recognizeRagequitNote, ragequitNoteCommitment } from '../sync/ragequit-note';
 export type { RagequitNotePreimage, RagequitNoteContext } from '../sync/ragequit-note';
+export { treasuryShieldFeeNoteNpk, createTreasuryShieldFeeDecryptor } from '../sync/treasury-fee-note';
 
 // ── Pending-spend holds ──
 export { PendingSpends, savePendingSpends, loadPendingSpends, PENDING_SPENDS_KEY } from '../sync/pending-spends';

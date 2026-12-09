@@ -18,12 +18,13 @@ const VKEY_RAW = readFileSync(fixture('mul.vkey.json'), 'utf8');
 const SHAPE: CircuitShape = { nullifiers: 1, commitments: 1 }; // "1x1"
 const manifest: ArtifactManifest = { [shapeKey(SHAPE)]: artifactDigest({ wasm: WASM, zkey: ZKEY, vkey: {} }) };
 
-// Lay the mul fixture out as a build/<N>x<M>/ directory the filesystem source expects.
+// Lay the mul fixture out as a release/<shape>/ directory the filesystem source expects (the PACKAGED,
+// flat release layout — see src/prover/artifact-source.ts's artifactPaths doc comment).
 let baseDir: string;
 beforeAll(() => {
   baseDir = join(tmpdir(), `armada-fs-artifacts-${WASM.length}`);
-  mkdirSync(join(baseDir, '1x1', 'main_1x1_js'), { recursive: true });
-  writeFileSync(join(baseDir, '1x1', 'main_1x1_js', 'main_1x1.wasm'), WASM);
+  mkdirSync(join(baseDir, '1x1'), { recursive: true });
+  writeFileSync(join(baseDir, '1x1', 'main_1x1.wasm'), WASM);
   writeFileSync(join(baseDir, '1x1', 'final.zkey'), ZKEY);
   writeFileSync(join(baseDir, '1x1', 'vkey.json'), VKEY_RAW);
 });

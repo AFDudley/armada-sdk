@@ -619,7 +619,10 @@ const tx = buildTransactCalldata(handles.map((h) => h.toTransactionData()), pool
   `atomicCrossChainUnshield`) is provided as calldata builders.
 - **Unshield shapes the pool rejects fail at plan time** (#134), not after proving: a zero-value unshield,
   and a cross-chain unshield that lacks its decoded binding, isn't USDC, doesn't pay the pool, names an
-  `adaptContract`, or has `maxFee >= value`.
+  `adaptContract`, or has `maxFee >= value`. The planner only ever builds `UnshieldType.none`/`normal`
+  (`boundParams.unshield` 0/1); `redirect` (2) is deferred alongside CCTP-on-`PoolSol` (2026-12-09
+  charter session, Ruling 3) and `PoolSol.sol::transact` reverts on it (`redirectUnsupported()`) — the
+  SDK never builds that value, so there is no silent on-chain-revert surprise to guard against here.
 - **Decode API for verifiers.** The pure `decodeTransact(calldata)` understands both bare
   `transact()` and the wrapper entry points natively, and `extractFeeOutput(decoded, broadcasterKeys,
   tokenDataGetter)` recovers the broadcaster fee note, bound to the commitment at its

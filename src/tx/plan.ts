@@ -92,7 +92,10 @@ export interface PlanTransferParams {
   readonly sweepNoteThreshold?: number;
 }
 
-/** Railgun unshield flag (boundParams). NONE = plain transfer; UNSHIELD = a normal unshield. */
+/** `PoolSol.UnshieldType` (boundParams.unshield): `none` = plain transfer, `normal` = a plain unshield.
+ * This planner never builds the third value, `redirect` (2) — PoolSol.sol's `transact()` explicitly
+ * reverts on it (`redirectUnsupported()`; deferred alongside CCTP per the 2026-12-09 charter session,
+ * Ruling 3), so there is no `UNSHIELD_FLAG_REDIRECT` constant here to accidentally reach for. */
 const UNSHIELD_FLAG_NONE = 0;
 const UNSHIELD_FLAG_UNSHIELD = 1;
 

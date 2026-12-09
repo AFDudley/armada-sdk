@@ -71,6 +71,19 @@ describe('planTransfer (§4.6)', () => {
     expect(plan.boundParams.unshield).toBe(1); // UNSHIELD flag
   });
 
+  it('never builds boundParams.unshield = 2 (redirect) — PoolSol.sol reverts on it (redirectUnsupported, deferred)', () => {
+    const RECIPIENT_EVM = `0x${'ab'.repeat(20)}` as const;
+    const plain = planTransfer({ ...base, txos: [txo(0, 6n)], fee: { broadcasterShieldedAddress: BROADCASTER, value: 1n } });
+    const unshielded = planTransfer({
+      ...base,
+      outputs: [],
+      txos: [txo(0, 10n)],
+      fee: { broadcasterShieldedAddress: BROADCASTER, value: 1n },
+      unshield: { recipient: RECIPIENT_EVM, value: 5n },
+    });
+    expect([plain.boundParams.unshield, unshielded.boundParams.unshield]).toEqual([0, 1]);
+  });
+
   it('binds unshield.adaptParams into boundParams.adaptParams (cross-chain CCTP binding); adaptContract stays zero', () => {
     const RECIPIENT_EVM = `0x${'ab'.repeat(20)}` as const;
     const BINDING = `0x${'cd'.repeat(32)}` as const; // e.g. encodeCctpBinding(finalRecipient, domain, maxFee)
