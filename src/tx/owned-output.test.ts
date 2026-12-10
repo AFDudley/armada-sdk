@@ -167,6 +167,11 @@ describe.skipIf(!ARTIFACTS_PRESENT)(
           expect(disclosed.tokenAddress.toLowerCase()).toBe(USDC.toLowerCase());
           expect(disclosed.value).toBe(50n);
 
+          // PoolSol's own validateCiphertextCount (plain transact(), unshield == none) requires
+          // commitmentCiphertext.length == commitments.length UNCONDITIONALLY -- even the
+          // contract-owned (disclosed) deposit note needs a ciphertext slot, or a real PoolSol
+          // would revert ciphertextCountMismatch() on this exact proof.
+          expect(decoded!.commitmentCiphertexts).toHaveLength(2);
           // The disclosed CommitmentPreimage hashes via PoseidonT4(npk, token, value) — TransactNote's
           // 3-ary Poseidon commitment formula — to the EXACT output commitment in commitmentsOut. Wallet
           // outputs are emitted first (index 0, the 250-value change note), so the deposit note is index 1.

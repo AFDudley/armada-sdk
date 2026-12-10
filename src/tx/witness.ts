@@ -299,13 +299,33 @@ interface AssembledOutputs {
 }
 
 /**
+ * A contract-owned output has no receiver to encrypt a ciphertext to (its `CommitmentPreimage` is
+ * disclosed in the clear instead, via `disclosedPreimages`) — but `PoolContract.lean`'s
+ * `validateCiphertextCount` (plain `transact()`, `unshield == none`) requires
+ * `commitmentCiphertext.length == commitments.length` UNCONDITIONALLY, with no exemption for a
+ * disclosed commitment: every output, wallet or contract-owned, needs a slot. The CONTENT is
+ * unconstrained by the circuit (`BoundParamsCore.commitmentCiphertext` enters `boundParamsHash`
+ * only as opaque bytes nobody needs to decrypt — recognition already happens via the disclosed
+ * preimage), so this is an all-zero placeholder, never a real ECIES bundle.
+ */
+const PLACEHOLDER_CIPHERTEXT: CommitmentCiphertextV2 = {
+  ciphertext: [ZERO_BYTES32, ZERO_BYTES32, ZERO_BYTES32, ZERO_BYTES32],
+  blindedSenderViewingKey: new Uint8Array(32),
+  blindedReceiverViewingKey: new Uint8Array(32),
+  memo: '0x',
+  annotationData: '0x',
+};
+
+/**
  * Process one witness's output-request list, shared by `prepareWitness` and `buildOwnedWitness` so the
  * two circuits can't drift on how a `ContractOwnedOutputRequest` is handled. Every wallet output is
  * created + encrypted to its receiver (the note ECIES send path), in request order; every contract-owned
  * output's `npk = ownedNpk(owner, random)` and commitment `= Poseidon(npk, token, value)` are computed
  * directly (no ciphertext — it has no receiver to encrypt to) and its `CommitmentPreimage` is collected
- * to extend `publicOutputs`. The caller appends any `unshieldOutput` after this result (also public,
- * always last — unchanged from before).
+ * to extend `publicOutputs`. Each contract-owned output ALSO gets a `PLACEHOLDER_CIPHERTEXT` slot (see
+ * its own doc comment) so `ciphertexts.length` always equals `commitmentsOut.length`, matching wallet
+ * outputs 1:1 even though contract-owned ones carry no real encrypted content. The caller appends any
+ * `unshieldOutput` after this result (also public, always last — unchanged from before).
  */
 async function assembleOutputs(
   outputs: readonly WitnessOutputRequest[],
@@ -352,7 +372,7 @@ async function assembleOutputs(
     npkOut: [...outNotes.map((n) => n.notePublicKey), ...contractOwnedNpks],
     valueOut: [...outNotes.map((n) => n.value), ...contractOwnedOutputs.map((o) => o.value)],
     commitmentsOut: [...outNotes.map((n) => n.hash), ...contractOwnedHashes],
-    ciphertexts,
+    ciphertexts: [...ciphertexts, ...contractOwnedOutputs.map(() => PLACEHOLDER_CIPHERTEXT)],
     disclosedPreimages,
   };
 }
