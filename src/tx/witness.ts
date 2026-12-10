@@ -11,6 +11,8 @@ import {
   decodeAddress,
   OutputType,
   verifyEDDSA,
+  type TokenData,
+  type AddressData,
 } from '../core/index';
 import { createTransferNote, encryptNoteToReceiver, type CommitmentCiphertextV2 } from '../sync/index';
 import { AbortedError, InvalidRequestError, SignerContractViolationError } from '../errors';
@@ -18,6 +20,8 @@ import type { SpendSigner, SpendSignRequest, EddsaSignature } from '../wallet/in
 import type { PlanSummary, DecodedBoundParams, CctpBinding } from './index';
 import type { CircuitShape } from '../prover/index';
 import type { TransactionBoundParams, CommitmentPreimage } from './serialize';
+import { ownedNpk, type ContractOwnedOutputRequest } from './owned-output';
+export { ownedNpk, type ContractOwnedOutputRequest } from './owned-output';
 
 /**
  * The fully-bound spend intent handed to the `SpendSigner` (SPEC §4.2.1). It carries EVERYTHING needed
@@ -132,7 +136,8 @@ export interface WitnessInput {
 }
 
 /** An output note to create, in emit order (broadcaster fee FIRST per Spike 2, then recipients, then change). */
-export interface WitnessOutputRequest {
+export interface WalletOutputRequest {
+  readonly kind?: 'wallet';
   readonly receiverAddress: string; // 0zk address
   readonly value: bigint;
   readonly memo?: string;
@@ -143,6 +148,16 @@ export interface WitnessOutputRequest {
    */
   readonly outputType?: OutputType;
 }
+
+/**
+ * One output request: either an ordinary wallet output (encrypted to a receiver's viewing key) or a
+ * `ContractOwnedOutputRequest` (disclosed in cleartext via `publicOutputs` instead). `prepareWitness`/
+ * `buildWitness`/`buildOwnedWitness` always emit every wallet output first (so `commitmentCiphertext[i]`
+ * keeps pairing with `commitmentsOut[i]` for `i < commitmentCiphertext.length` — `extractFeeOutput`'s own
+ * contract), then every contract-owned output (auto-disclosed), then the explicit `unshieldOutput` last
+ * (also public) — regardless of this array's own ordering of the two kinds.
+ */
+export type WitnessOutputRequest = WalletOutputRequest | ContractOwnedOutputRequest;
 
 /** The spending wallet's key material for witness assembly (spend key stays in the SpendSigner). */
 export interface WitnessSenderContext {
@@ -268,20 +283,43 @@ export interface PreparedWitness {
   finalize(signature: EddsaSignature): BuiltWitness;
 }
 
-/**
- * Everything `buildWitness` does EXCEPT asking the signer: output notes, nullifiers/commitments, the
- * bound-params hash, and the intent digest. Split out so a multi-group spend can collect every group's
- * intent and hand them to the signer as ONE batch (`proveAll`) before any signature is released.
- */
-export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>): Promise<PreparedWitness> {
-  const tokenData = getTokenDataERC20(params.tokenAddress);
-  const tokenHash = getTokenDataHash(tokenData);
-  const senderAddressData = decodeAddress(params.sender.senderAddress);
+function isContractOwnedOutput(output: WitnessOutputRequest): output is ContractOwnedOutputRequest {
+  return output.kind === 'contractOwned';
+}
 
-  // Output notes — create + encrypt each to its receiver (reuses the note ECIES send path).
+/** `assembleOutputs`'s result: the circuit's output arrays (wallet outputs first, contract-owned
+ * next — see `WitnessOutputRequest`'s doc comment), the wallet outputs' ciphertexts, and the
+ * contract-owned outputs' auto-disclosed `CommitmentPreimage`s (append to `publicOutputs`). */
+interface AssembledOutputs {
+  readonly npkOut: bigint[];
+  readonly valueOut: bigint[];
+  readonly commitmentsOut: bigint[];
+  readonly ciphertexts: CommitmentCiphertextV2[];
+  readonly disclosedPreimages: CommitmentPreimage[];
+}
+
+/**
+ * Process one witness's output-request list, shared by `prepareWitness` and `buildOwnedWitness` so the
+ * two circuits can't drift on how a `ContractOwnedOutputRequest` is handled. Every wallet output is
+ * created + encrypted to its receiver (the note ECIES send path), in request order; every contract-owned
+ * output's `npk = ownedNpk(owner, random)` and commitment `= Poseidon(npk, token, value)` are computed
+ * directly (no ciphertext — it has no receiver to encrypt to) and its `CommitmentPreimage` is collected
+ * to extend `publicOutputs`. The caller appends any `unshieldOutput` after this result (also public,
+ * always last — unchanged from before).
+ */
+async function assembleOutputs(
+  outputs: readonly WitnessOutputRequest[],
+  tokenData: TokenData,
+  tokenHash: string,
+  senderAddressData: AddressData,
+  sender: Pick<WitnessSenderContext, 'masterPublicKey' | 'viewingPublicKey' | 'viewingPrivateKey'>,
+): Promise<AssembledOutputs> {
+  const walletOutputs = outputs.filter((o): o is WalletOutputRequest => !isContractOwnedOutput(o));
+  const contractOwnedOutputs = outputs.filter(isContractOwnedOutput);
+
   const outNotes: TransactNote[] = [];
   const ciphertexts: CommitmentCiphertextV2[] = [];
-  for (const out of params.outputs) {
+  for (const out of walletOutputs) {
     const receiverAddressData = decodeAddress(out.receiverAddress);
     const note = createTransferNote({
       receiverAddressData,
@@ -293,16 +331,46 @@ export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>)
     });
     const ciphertext = await encryptNoteToReceiver(
       note,
-      {
-        masterPublicKey: params.sender.masterPublicKey,
-        viewingPublicKey: params.sender.viewingPublicKey,
-        viewingPrivateKey: params.sender.viewingPrivateKey,
-      },
+      { masterPublicKey: sender.masterPublicKey, viewingPublicKey: sender.viewingPublicKey, viewingPrivateKey: sender.viewingPrivateKey },
       receiverAddressData.viewingPublicKey,
     );
     outNotes.push(note);
     ciphertexts.push(ciphertext);
   }
+
+  const contractOwnedNpks = contractOwnedOutputs.map((o) => ownedNpk(o.owner, o.random));
+  const contractOwnedHashes = contractOwnedOutputs.map((o, i) => TransactNote.getHash(contractOwnedNpks[i]!, tokenHash, o.value));
+  const disclosedPreimages: CommitmentPreimage[] = contractOwnedOutputs.map((o, i) => ({
+    npk: contractOwnedNpks[i]!,
+    tokenType: tokenData.tokenType,
+    tokenAddress: tokenData.tokenAddress as `0x${string}`,
+    tokenSubID: BigInt(tokenData.tokenSubID),
+    value: o.value,
+  }));
+
+  return {
+    npkOut: [...outNotes.map((n) => n.notePublicKey), ...contractOwnedNpks],
+    valueOut: [...outNotes.map((n) => n.value), ...contractOwnedOutputs.map((o) => o.value)],
+    commitmentsOut: [...outNotes.map((n) => n.hash), ...contractOwnedHashes],
+    ciphertexts,
+    disclosedPreimages,
+  };
+}
+
+/**
+ * Everything `buildWitness` does EXCEPT asking the signer: output notes, nullifiers/commitments, the
+ * bound-params hash, and the intent digest. Split out so a multi-group spend can collect every group's
+ * intent and hand them to the signer as ONE batch (`proveAll`) before any signature is released.
+ */
+export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>): Promise<PreparedWitness> {
+  const tokenData = getTokenDataERC20(params.tokenAddress);
+  const tokenHash = getTokenDataHash(tokenData);
+  const senderAddressData = decodeAddress(params.sender.senderAddress);
+
+  // Output notes — wallet outputs encrypted to their receiver, contract-owned outputs disclosed via
+  // `publicOutputs` instead (see `assembleOutputs`'s doc comment for the emit-order contract).
+  const assembled = await assembleOutputs(params.outputs, tokenData, tokenHash, senderAddressData, params.sender);
+  const ciphertexts = assembled.ciphertexts;
 
   // The unshield output (if any) is a PUBLIC commitment appended LAST — npk = recipient EVM address,
   // no ciphertext (it isn't encrypted to anyone). Its hash is `commitmentsOut[last]`, matching the
@@ -311,9 +379,9 @@ export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>)
     ? new UnshieldNoteERC20(params.unshieldOutput.recipient, params.unshieldOutput.value, params.tokenAddress)
     : undefined;
 
-  const npkOut = [...outNotes.map((n) => n.notePublicKey), ...(unshieldNote ? [unshieldNote.notePublicKey] : [])];
-  const valueOut = [...outNotes.map((n) => n.value), ...(unshieldNote ? [unshieldNote.value] : [])];
-  const commitmentsOut = [...outNotes.map((n) => n.hash), ...(unshieldNote ? [unshieldNote.hash] : [])];
+  const npkOut = [...assembled.npkOut, ...(unshieldNote ? [unshieldNote.notePublicKey] : [])];
+  const valueOut = [...assembled.valueOut, ...(unshieldNote ? [unshieldNote.value] : [])];
+  const commitmentsOut = [...assembled.commitmentsOut, ...(unshieldNote ? [unshieldNote.hash] : [])];
   const nullifiers = params.inputs.map((i) => TransactNote.getNullifier(params.sender.nullifyingKey, i.position));
 
   const chainID = fullNetworkID(params.chainType, params.chainId);
@@ -322,7 +390,7 @@ export async function prepareWitness(params: Omit<BuildWitnessParams, 'signer'>)
   const adaptContract = params.adaptContract ?? ZERO_ADDRESS;
   const adaptParams = params.adaptParams ?? ZERO_BYTES32;
   const ownerField = params.ownerField ?? ZERO_BYTES32;
-  const publicOutputs = params.publicOutputs ?? [];
+  const publicOutputs = [...(params.publicOutputs ?? []), ...assembled.disclosedPreimages];
 
   // The decoded bound params — carries the CCTP binding (inspection-only) alongside the six proof-bound
   // fields. `hashSpendBoundParams` reads only the proof-bound fields + ciphertexts (must match
@@ -498,42 +566,22 @@ export async function buildOwnedWitness(params: BuildOwnedWitnessParams): Promis
   const tokenHash = getTokenDataHash(tokenData);
   const senderAddressData = decodeAddress(params.sender.senderAddress);
 
-  // Output notes — identical to buildWitness's: create + encrypt each to its receiver. TransactOwned
-  // constrains only `commitmentsOut[j] === Poseidon(npkOut[j], token, valueOut[j])` (§2) — it places no
-  // ownership requirement on OUTPUTS, matching ShieldedRagequit.ragequit's design (docs/wallet-shielded-
-  // ragequit.md): the contract spends ITS OWN owner-derived input note out to an ordinary wallet npk.
-  const outNotes: TransactNote[] = [];
-  const ciphertexts: CommitmentCiphertextV2[] = [];
-  for (const out of params.outputs) {
-    const receiverAddressData = decodeAddress(out.receiverAddress);
-    const note = createTransferNote({
-      receiverAddressData,
-      senderAddressData,
-      value: out.value,
-      tokenData,
-      ...(out.memo !== undefined ? { memoText: out.memo } : {}),
-      ...(out.outputType !== undefined ? { outputType: out.outputType } : {}),
-    });
-    const ciphertext = await encryptNoteToReceiver(
-      note,
-      {
-        masterPublicKey: params.sender.masterPublicKey,
-        viewingPublicKey: params.sender.viewingPublicKey,
-        viewingPrivateKey: params.sender.viewingPrivateKey,
-      },
-      receiverAddressData.viewingPublicKey,
-    );
-    outNotes.push(note);
-    ciphertexts.push(ciphertext);
-  }
+  // Output notes — wallet outputs encrypted to their receiver, contract-owned outputs disclosed via
+  // `publicOutputs` instead (see `assembleOutputs`'s doc comment). TransactOwned constrains only
+  // `commitmentsOut[j] === Poseidon(npkOut[j], token, valueOut[j])` (§2) — it places no ownership
+  // requirement on OUTPUTS, matching ShieldedRagequit.ragequit's design (docs/wallet-shielded-
+  // ragequit.md): the contract spends ITS OWN owner-derived input note out to any npk, wallet or
+  // contract-owned.
+  const assembled = await assembleOutputs(params.outputs, tokenData, tokenHash, senderAddressData, params.sender);
+  const ciphertexts = assembled.ciphertexts;
 
   const unshieldNote = params.unshieldOutput
     ? new UnshieldNoteERC20(params.unshieldOutput.recipient, params.unshieldOutput.value, params.tokenAddress)
     : undefined;
 
-  const npkOut = [...outNotes.map((n) => n.notePublicKey), ...(unshieldNote ? [unshieldNote.notePublicKey] : [])];
-  const valueOut = [...outNotes.map((n) => n.value), ...(unshieldNote ? [unshieldNote.value] : [])];
-  const commitmentsOut = [...outNotes.map((n) => n.hash), ...(unshieldNote ? [unshieldNote.hash] : [])];
+  const npkOut = [...assembled.npkOut, ...(unshieldNote ? [unshieldNote.notePublicKey] : [])];
+  const valueOut = [...assembled.valueOut, ...(unshieldNote ? [unshieldNote.value] : [])];
+  const commitmentsOut = [...assembled.commitmentsOut, ...(unshieldNote ? [unshieldNote.hash] : [])];
 
   // Input notes — npk/nullifier derived from ownerField (TransactOwned.circom §1a/§1d), NOT from a
   // wallet nullifyingKey/masterPublicKey. `TransactNote.getNullifier(key, leafIndex)` is already exactly
@@ -546,7 +594,7 @@ export async function buildOwnedWitness(params: BuildOwnedWitnessParams): Promis
   const unshield = params.unshield ?? 0;
   const adaptContract = params.adaptContract ?? ZERO_ADDRESS;
   const adaptParams = params.adaptParams ?? ZERO_BYTES32;
-  const publicOutputs = params.publicOutputs ?? [];
+  const publicOutputs = [...(params.publicOutputs ?? []), ...assembled.disclosedPreimages];
 
   const boundParamsDecoded: DecodedBoundParams = {
     treeNumber: params.treeNumber,

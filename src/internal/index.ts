@@ -55,12 +55,14 @@ export { prove, proveAll, proveOwnedTransaction } from '../tx/prove';
 export type { ProveParams, ProveOwnedParams } from '../tx/prove';
 export { runPreflight, readShieldsPaused } from '../tx/preflight';
 export type { PreflightQueries, PreflightParams } from '../tx/preflight';
-export { buildWitness, buildOwnedWitness, hashSpendBoundParams, hashBoundParamsCore } from '../tx/witness';
+export { buildWitness, buildOwnedWitness, hashSpendBoundParams, hashBoundParamsCore, ownedNpk } from '../tx/witness';
 export type {
   BuildWitnessParams,
   BuiltWitness,
   WitnessInput,
   WitnessOutputRequest,
+  WalletOutputRequest,
+  ContractOwnedOutputRequest,
   WitnessSenderContext,
   FormattedCircuitInputs,
   BuildOwnedWitnessParams,

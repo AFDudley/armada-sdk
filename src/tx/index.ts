@@ -116,9 +116,10 @@ export interface ProofHandle {
 }
 
 /**
- * adaptParams binding encoders matching the deployed contracts (fixes #399). Each is a one-way
- * keccak256 commitment set on `boundParams.adaptParams`; the yield deposit vs redeem paths produce
- * distinct commitments. See `./adapt-params` for the implementations + `verify*` counterparts.
+ * adaptParams binding encoders matching the deployed contracts (fixes #399, Ruling 6). Each is a
+ * one-way keccak256 commitment set on `boundParams.adaptParams`; the yield deposit/redeem/deposit-
+ * from-note paths each produce distinct commitments. See `./adapt-params` for the implementations +
+ * `verify*` counterparts.
  */
 export interface AdaptParamsEncoders {
   encodeCctpBinding(recipient: string, destinationDomain: number, maxFee: bigint): `0x${string}`;
@@ -136,9 +137,11 @@ export interface AdaptParamsEncoders {
     feeShieldKey: string,
     feeAmount: bigint,
   ): `0x${string}`;
+  encodeDepositBinding(channelId: string, expectedHeld: bigint): `0x${string}`;
 }
 
-// adaptParams binding encoders + verifiers (fixes #399).
+// adaptParams binding encoders + verifiers (fixes #399; `encodeDepositBinding`/`verifyDepositBinding`
+// for `AdjudicatorSol.depositFromNote`, Ruling 6).
 export {
   CCTP_UNSHIELD_DOMAIN_TAG,
   encodeCctpBinding,
@@ -147,6 +150,8 @@ export {
   verifyYieldDepositBinding,
   encodeYieldRedeemBinding,
   verifyYieldRedeemBinding,
+  encodeDepositBinding,
+  verifyDepositBinding,
 } from './adapt-params';
 
 export interface DecodedTransact {

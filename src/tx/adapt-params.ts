@@ -99,3 +99,18 @@ export function verifyYieldRedeemBinding(
     encodeYieldRedeemBinding(npk, encryptedBundle, shieldKey, feeNpk, feeEncryptedBundle, feeShieldKey, feeAmount).toLowerCase()
   );
 }
+
+/**
+ * Bind an `AdjudicatorSol.depositFromNote` deposit (matches `AdjudicatorSol.depositBindingOf` —
+ * `keccak256(abi.encode(channelId, expectedHeld))`, no domain tag). `boundParams.adaptContract` must
+ * equal the adjudicator address for the same proof; `expectedHeld` is the channel's current on-chain
+ * holdings for the asset BEFORE this deposit, read via `heldValue`/`heldValueOf`.
+ */
+export function encodeDepositBinding(channelId: string, expectedHeld: bigint): `0x${string}` {
+  return keccak256(coder.encode(['bytes32', 'uint256'], [channelId, expectedHeld])) as `0x${string}`;
+}
+
+/** True when the arguments hash to the proof-bound adaptParams (matches `AdjudicatorSol.depositBinding`). */
+export function verifyDepositBinding(adaptParams: string, channelId: string, expectedHeld: bigint): boolean {
+  return adaptParams.toLowerCase() === encodeDepositBinding(channelId, expectedHeld).toLowerCase();
+}
